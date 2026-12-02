@@ -1,24 +1,35 @@
 {
   "name": "transport-desk",
   "version": "1.0.0",
-  "description": "",
+  "description": "Campus bus routine, schedule and demand tracker (student site + committee site).",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "start": "node server.js",
+    "admin": "node admin-server.js",
+    "dev": "node --watch server.js",
+    "dev:admin": "node --watch admin-server.js",
+    "test": "node --test \"tests/**/*.test.js\"",
+    "db:inspect": "node scripts/db.js inspect",
+    "db:seed": "node scripts/db.js seed",
+    "db:clear": "node scripts/db.js clear",
+    "committee:seed": "node scripts/seed-committee.js",
+    "schedule:apply": "node scripts/apply-schedule.js",
+    "rules:update": "node scripts/update-rules.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "compression": "^1.8.1",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.5",
     "helmet": "^8.3.0",
     "mongoose": "^9.9.4"
   },
   "devDependencies": {
     "mongodb-memory-server": "^11.2.0"
-  }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "private": true
 }

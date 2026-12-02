@@ -1,1238 +1,56 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231d4ed8'/%3E%3Cpath d='M20 22c0-4.4 3.6-8 8-8h8c4.4 0 8 3.6 8 8v18c0 3-2 5.5-5 6.2V50a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-3H29v3a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-3.8c-3-.7-5-3.2-5-6.2V22zm6-2a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm16 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm-18 6h24v10H24V26zm3 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm14 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z' fill='%23ffffff'/%3E%3C/svg%3E">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Transport Desk</title>
 <meta name="google-site-verification" content="KBmcYq846Cuz39jFp2rd1NnG2LgTgu3cyOpl9BV7KqA" />
 <meta name="description" content="Transport Desk - Live campus bus routine, schedule, and student demand tracker." />
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
-<style>
-/* LIGHT Theme — Bright Green Hover */
-:root, [data-theme="light"] {
-  --ink:        #16231D;
-  --text:       #16231D;
-  --paper:      #F5F2E9;
-  --panel:      #FFFFFF;
-  --navy:       #1F5C3D;
-  --accent:     #1F5C3D;
-  --signal:     #2F9160;
-  --signal-dim: #DEEFE2;
-  --slate:      #667069;
-  --line:       #DCD6C6;
-  --line-dark:  #2C4A3B;
-  --alert:      #B23A2E;
-  --ok:         #2F6F4E;
-  --blob-opacity-a: 0.22;
-  --blob-opacity-b: 0.16;
-  --hero-visual-shadow: 0 30px 60px -24px rgba(31,92,61,0.35), 0 10px 24px -10px rgba(31,92,61,0.12);
-  --btn-solid-shadow: 0 10px 24px -8px rgba(47,145,96,0.45);
-  --btn-solid-hover: #3CD070;
-  --btn-solid-hover-shadow: 0 14px 28px -6px rgba(60,208,112,0.55);
-  --btn-solid-color: #16231D;
-  --float-shadow: 0 14px 28px -8px rgba(0,0,0,0.18);
-  --pill-shadow: 0 6px 14px rgba(0,0,0,0.05);
-  --title-color: #FFFFFF;
-  --title-stroke: 2px #16231D;
-  --boarding-color: #2F9160;
-  --boarding-stroke: 2.5px #16231D;
-  --sidebar-bg: rgba(255, 255, 255, 0.72);
-  --sidebar-border: rgba(47, 145, 96, 0.25);
-}
-
-/* DARK Theme — Bright Electric Yellow Hover */
-[data-theme="dark"] {
-  --ink:        #0E0E0E;
-  --text:       #FFFFFF;
-  --paper:      #080808;
-  --panel:      #161616;
-  --navy:       #121212;
-  --accent:     #F5E400;
-  --signal:     #F5E400;
-  --signal-dim: #262400;
-  --slate:      #8E8E8E;
-  --line:       #262626;
-  --line-dark:  #383838;
-  --alert:      #FF5A48;
-  --ok:         #34D165;
-  --blob-opacity-a: 0.14;
-  --blob-opacity-b: 0.10;
-  --hero-visual-shadow: 0 30px 60px -24px rgba(245,228,0,0.18), 0 10px 24px -10px rgba(0,0,0,0.6);
-  --btn-solid-shadow: 0 10px 24px -8px rgba(245,228,0,0.35);
-  --btn-solid-hover: #FFF34D;
-  --btn-solid-hover-shadow: 0 14px 28px -6px rgba(245,228,0,0.6);
-  --btn-solid-color: #080808;
-  --float-shadow: 0 14px 28px -8px rgba(0,0,0,0.6);
-  --pill-shadow: 0 6px 14px rgba(0,0,0,0.4);
-  --title-color: #FFFFFF;
-  --title-stroke: 2px #000000;
-  --boarding-color: #F5E400;
-  --boarding-stroke: 2.5px #000000;
-  --sidebar-bg: rgba(14, 14, 14, 0.88);
-  --sidebar-border: rgba(245, 228, 0, 0.3);
-}
-
-* { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; min-height: 100vh; display: flex; flex-direction: column; }
-body {
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background: var(--paper);
-  color: var(--text);
-  transition: background 0.2s, color 0.2s;
-}
-
-[data-theme="dark"] .board-count.zero { color: #555555; }
-[data-theme="dark"] .unmatched { background: #3A1E19; color: #F0A99A; border-color: var(--alert); }
-.container { max-width: 760px; margin: 0 auto; padding: 0 20px 48px; flex: 1; width: 100%; }
-
-/* Sticky Nav Switcher */
-.preview-switch { position: sticky; top: 0; z-index: 50; display: flex; gap: 0; background: var(--ink); border-bottom: none; }
-.preview-switch button {
-  flex: 1; margin: 0; border-radius: 0; background: var(--ink); color: #8A96A8;
-  font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
-  padding: 14px 10px; border: none; border-bottom: 3.5px solid transparent; cursor: pointer; transition: all 0.15s ease;
-}
-.preview-switch button.active { color: #FFFFFF; border-bottom-color: var(--signal); }
-
-.theme-toggle { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 0 16px; }
-.theme-toggle .tt-label {
-  display: inline-flex; align-items: center; gap: 5px; font-family: "IBM Plex Mono", monospace;
-  font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #9AA5B8; line-height: 1;
-}
-.theme-toggle .tt-icon { display: inline-block; font-size: 13px; line-height: 1; transform: translateY(0.5px); }
-.theme-switch { position: relative; width: 46px; height: 24px; border-radius: 12px; background: #2A2F38; border: 1px solid var(--line-dark); cursor: pointer; padding: 0; margin: 0; flex: none; }
-.theme-switch .knob { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--signal); transition: transform 0.2s ease, background 0.2s ease; }
-.theme-switch[aria-checked="true"] .knob { transform: translateX(22px); }
-
-.page { display: none; flex: 1; }
-.page.active { display: block; }
-
-/* Subpage Topband */
-.topband { background: var(--navy); color: #fff; padding: 28px 20px 24px; margin-bottom: 28px; }
-.topband-inner { max-width: 760px; margin: 0 auto; }
-h1 { font-family: "Space Grotesk", "Inter", sans-serif; font-weight: 600; font-size: 26px; letter-spacing: -0.01em; margin: 0 0 6px; color: #fff; }
-.subtitle { color: #B7C0D1; margin: 0; font-size: 14px; }
-
-/* Cards & Forms */
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 22px 24px; margin-bottom: 20px; }
-.card h3 { font-family: "Space Grotesk", sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.01em; text-transform: uppercase; color: var(--accent); margin: 0 0 4px; padding-bottom: 10px; border-bottom: 2px solid var(--text); }
-.card .card-note { font-size: 13px; color: var(--slate); margin: 10px 0 14px; }
-label { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; color: var(--slate); margin: 14px 0 5px; }
-input, select { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 4px; font-size: 14px; font-family: "Inter", sans-serif; background: var(--panel); color: var(--text); }
-input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-
-/* Table */
-table.board { width: 100%; border-collapse: collapse; margin-top: 4px; }
-table.board thead th { text-align: left; font-family: "IBM Plex Mono", monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--slate); padding: 8px 6px; border-bottom: 1px solid var(--text); }
-table.board tbody td { padding: 12px 6px; border-bottom: 1px solid var(--line); font-size: 14px; }
-table.board tbody tr:last-child td { border-bottom: none; }
-.route-badge { font-family: "IBM Plex Mono", monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.03em; color: var(--accent); background: var(--signal-dim); border: 1px solid var(--signal); border-radius: 4px; padding: 3px 8px; display: inline-block; }
-.board-time { font-family: "IBM Plex Mono", monospace; font-size: 14px; }
-.board-count { font-family: "IBM Plex Mono", monospace; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; color: var(--text); }
-.board-count.zero { color: #B7B3A6; font-weight: 400; }
-
-.day-row { display: grid; grid-template-columns: 96px 1fr 1fr auto; gap: 10px; align-items: center; margin-bottom: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
-.day-row label { margin: 0; font-weight: 600; font-size: 12px; text-transform: none; letter-spacing: 0; color: var(--text); font-family: "Space Grotesk", sans-serif; }
-.skip-label { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 500; color: var(--slate); white-space: nowrap; text-transform: uppercase; letter-spacing: 0.03em; }
-.skip-label input { width: auto; }
-.time-picker { display: flex; align-items: center; gap: 3px; font-family: "IBM Plex Mono", monospace; font-size: 13px; }
-.time-picker select { width: auto; padding: 7px 5px; font-size: 13px; font-family: "IBM Plex Mono", monospace; }
-.time-picker .ap { margin-left: 4px; }
-
-button { background: var(--ink); color: #fff; border: none; padding: 11px 22px; border-radius: 4px; font-family: "Space Grotesk", sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; cursor: pointer; margin-top: 18px; }
-button:hover { background: var(--navy); }
-
-/* Day Tabs */
-.tabs { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; border-bottom: 2px solid var(--text); padding-bottom: 0; }
-.tab { padding: 8px 16px; border: 1px solid var(--line); border-bottom: none; border-radius: 4px 4px 0 0; background: var(--paper); cursor: pointer; font-family: "IBM Plex Mono", monospace; font-size: 12px; letter-spacing: 0.03em; color: var(--slate); position: relative; top: 2px; }
-.tab.active { background: var(--signal); color: var(--btn-solid-color); border-color: var(--signal); font-weight: 700; }
-.filter-row { display: flex; gap: 16px; align-items: center; margin-bottom: 18px; }
-.filter-row label { margin: 0; }
-.filter-row select { width: auto; min-width: 180px; }
-#status { margin-top: 12px; font-size: 13px; font-family: "IBM Plex Mono", monospace; }
-#status.ok { color: var(--ok); }
-#status.err { color: var(--alert); }
-.unmatched { font-size: 12px; font-family: "IBM Plex Mono", monospace; color: var(--alert); margin-top: 4px; padding: 10px 14px; background: #FBEAE7; border: 1px solid var(--alert); border-radius: 4px; }
-
-/* Hero Styles */
-.hero-body-wrap { margin: 0; background: var(--paper); }
-@keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes busMove { 0% { transform: translateX(0); } 100% { transform: translateX(420px); } }
-@keyframes stopPulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
-@keyframes tickerScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-
-.hero-nav { background: var(--paper); padding: 20px 32px; position: relative; border-bottom: 1px solid var(--line); }
-.hero-nav-inner {
-  max-width: 1180px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-.hero-logo { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 16px; letter-spacing: 0.04em; color: var(--text); }
-.hero-logo span { color: var(--signal); }
-
-.hero { position: relative; background: radial-gradient(ellipse 85% 65% at 82% 8%, var(--signal-dim) 0%, transparent 58%), var(--paper); color: var(--text); padding: 40px 32px 0; overflow: hidden; min-height: 580px; }
-.hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; background-image: radial-gradient(var(--line) 1.5px, transparent 1.5px); background-size: 28px 28px; -webkit-mask-image: radial-gradient(ellipse 70% 60% at 78% 35%, #000 0%, transparent 72%); mask-image: radial-gradient(ellipse 70% 60% at 78% 35%, #000 0%, transparent 72%); }
-.hero-blob { position: absolute; border-radius: 50%; filter: blur(70px); z-index: 0; pointer-events: none; }
-.hero-blob-a { background: var(--signal); opacity: var(--blob-opacity-a); width: 320px; height: 320px; top: -90px; right: 40px; }
-.hero-blob-b { background: var(--signal); opacity: var(--blob-opacity-b); width: 240px; height: 240px; bottom: -40px; left: 6%; }
-
-.hero-rail { position: absolute; top: 100px; bottom: 120px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; width: 24px; }
-.hero-rail-left { left: 34px; }
-.hero-rail-left span { width: 1px; height: 100%; background: var(--slate); flex: 1; opacity: 0.35; }
-.hero-rail-right { right: 34px; gap: 20px; }
-.hero-rail-right a { color: var(--slate); font-size: 16px; text-decoration: none; }
-.hero-rail-right a:hover { color: var(--signal); }
-
-.hero-content { max-width: 1180px; margin: 0 auto; padding-left: 190px; padding-right: 64px; position: relative; z-index: 2; }
-.hero-count { font-family: "IBM Plex Mono", monospace; font-size: 14px; color: var(--signal); letter-spacing: 0.08em; margin: 0 0 18px; animation: fadeUp 0.6s ease-out both; }
-.hero-count span { color: var(--slate); }
-
-.hero-title {
-  font-family: "Space Grotesk", sans-serif; font-weight: 800; font-size: clamp(40px, 6vw, 68px); line-height: 1.02;
-  letter-spacing: -0.01em; margin: 0 0 20px; max-width: 620px; color: var(--title-color); -webkit-text-stroke: var(--title-stroke);
-  paint-order: stroke fill; animation: fadeUp 0.6s ease-out 0.1s both; position: relative; z-index: 1;
-}
-.accent-word { position: relative; display: inline-block; }
-.accent-word .squiggle { position: absolute; left: -8%; top: -22%; width: 118%; height: 150%; z-index: -1; pointer-events: none; overflow: visible; }
-.accent-word .squiggle path { fill: none; stroke: var(--signal); stroke-width: 3; stroke-linecap: round; }
-
-.hero-copy { font-size: 15px; color: var(--slate); max-width: 480px; line-height: 1.6; margin: 0 0 28px; animation: fadeUp 0.6s ease-out 0.2s both; }
-.hero-ctas { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; animation: fadeUp 0.6s ease-out 0.3s both; }
-
-/* Primary Button with Theme-Adaptive Hover */
-.btn-solid {
-  background: var(--signal);
-  color: var(--btn-solid-color);
-  font-family: "Space Grotesk", sans-serif;
-  font-weight: 700;
-  font-size: 13px;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  text-decoration: none;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  padding: 14px 28px;
-  box-shadow: var(--btn-solid-shadow);
-  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
-  display: inline-block;
-  cursor: pointer;
-}
-.btn-solid:hover {
-  background: var(--btn-solid-hover) !important;
-  color: var(--btn-solid-color) !important;
-  box-shadow: var(--btn-solid-hover-shadow);
-  transform: translateY(-2px);
-}
-
-.btn-ghost { color: var(--text); font-family: "IBM Plex Mono", monospace; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; border: 1.5px solid var(--line); border-radius: 999px; padding: 12px 22px 12px 24px; background: var(--panel); display: inline-flex; align-items: center; gap: 6px; transition: border-color 0.15s, gap 0.15s; cursor: pointer; }
-.btn-ghost:hover { border-color: var(--signal); gap: 10px; }
-
-.hero-stats { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; position: relative; z-index: 1; }
-.stat-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px 7px 10px; font-family: "IBM Plex Mono", monospace; font-size: 11px; letter-spacing: 0.02em; color: var(--text); box-shadow: var(--pill-shadow); }
-.stat-pill .stat-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--signal); }
-
-.hero-dots { display: flex; gap: 8px; margin-top: 36px; margin-bottom: 24px; }
-.hero-dots .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--slate); opacity: 0.4; }
-.hero-dots .dot.active { background: var(--signal); opacity: 1; }
-
-.hero-visual { 
-  position: absolute; 
-  right: 4vw; 
-  top: 70px; 
-  width: clamp(280px, 28vw, 380px); 
-  height: clamp(280px, 28vw, 380px); 
-  z-index: 1; 
-  background: var(--panel); 
-  border: 1px solid var(--line); 
-  border-radius: 28px; 
-  box-shadow: var(--hero-visual-shadow); 
-  opacity: 1; 
-}
-.hero-visual .route-svg { 
-  padding: 12px; 
-  box-sizing: border-box; 
-  width: 100%; 
-  height: 100%; 
-}
-
-@media (max-width: 1100px) {
-  .hero-visual {
-    display: none !important;
-  }
-}
-
-.float-card { position: absolute; z-index: 2; display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 16px; font-family: "Space Grotesk", sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; color: var(--text); box-shadow: var(--float-shadow); white-space: nowrap; }
-.float-card .fc-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 4px var(--signal-dim); flex: none; }
-.float-card-1 { top: 68px; left: -26px; }
-.float-card-2 { bottom: 56px; right: -22px; }
-
-@media (max-width: 900px) { .float-card { display: none !important; } }
-.hero-sidebar-menu {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  height: 100%;
-  width: 175px;
-  background: var(--sidebar-bg);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-right: 1.5px solid var(--sidebar-border);
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  padding: 44px 14px 24px;
-  z-index: 25;
-}
-
-.sidebar-links {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-}
-
-.sidebar-item {
-  width: 100%;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 14px;
-  border-radius: 10px;
-  background: transparent;
-  border: none;
-  color: var(--slate);
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-align: left;
-}
-
-.sidebar-item i {
-  font-size: 18px;
-  line-height: 1;
-}
-
-.sidebar-item:hover {
-  background: var(--paper);
-  color: var(--signal);
-  transform: translateX(4px);
-}
-
-.sidebar-item.active {
-  background: var(--signal);
-  color: var(--btn-solid-color) !important;
-  font-weight: 800;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-}
-
-[data-theme="dark"] .sidebar-item.active {
-  background: var(--signal);
-  color: #000000 !important;
-  box-shadow: 0 4px 16px rgba(245, 228, 0, 0.35);
-}
-
-
-.sidebar-footer-note {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 10px;
-  color: var(--slate);
-  letter-spacing: 0.04em;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-  text-align: center;
-}
-
-@media (max-width: 1180px) {
-  .hero-sidebar-menu {
-    position: fixed;
-    left: 12px;
-    right: 12px;
-    bottom: 12px;
-    top: auto;
-    width: calc(100% - 24px);
-    height: 52px;
-    background: var(--sidebar-bg);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid var(--sidebar-border);
-    border-radius: 14px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding: 4px 6px;
-    z-index: 9999;
-  }
-
-  .sidebar-links {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    gap: 2px !important;
-    width: 100%;
-    margin: 0;
-  }
-
-  .sidebar-item {
-    flex: 1;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    text-align: center !important;
-    padding: 7px 2px !important;
-    margin: 0 !important;
-    font-size: 10px !important;
-    font-weight: 700;
-    letter-spacing: 0.01em;
-    border-radius: 8px;
-    white-space: nowrap;
-    line-height: 1;
-  }
-
-  .sidebar-item span {
-    width: 100%;
-    text-align: center;
-    display: inline-block;
-  }
-
-  .sidebar-item i {
-    display: none !important;
-  }
-
-  .sidebar-item:hover {
-    transform: none;
-  }
-
-  .sidebar-item.active {
-    background: var(--signal);
-    color: var(--btn-solid-color) !important;
-  }
-
-  .sidebar-footer-note {
-    display: none !important;
-  }
-
-  .footer-socials {
-    margin-bottom: 70px !important;
-    padding-bottom: 10px !important;
-  }
-}
-
-
-.route-svg { width: 100%; height: 100%; }
-.route-line { stroke: var(--line-dark); stroke-width: 2; }
-.route-stop { fill: var(--signal); animation: stopPulse 1.6s ease-in-out infinite; }
-.route-bus { animation: busMove 4s linear infinite; }
-.bus-body { fill: var(--signal); }
-.bus-window { fill: var(--ink); opacity: 0.85; }
-.bus-wheel { fill: var(--ink); }
-
-.hero-bottom-word {
-  font-family: "Space Grotesk", sans-serif; font-weight: 800; font-size: clamp(64px, 13vw, 160px); color: var(--boarding-color);
-  -webkit-text-stroke: var(--boarding-stroke); paint-order: stroke fill; text-align: left; line-height: 0.85; padding: 0 0 12px 0;
-  letter-spacing: -0.02em; animation: fadeUp 0.7s ease-out 0.4s both; user-select: none;
-}
-/* Seamless gradient transition flowing into the footer */
-.faq-section {
-  width: 100%;
-  margin: 0;
-  padding: 70px 20px 60px;
-  background: linear-gradient(180deg, rgba(246, 244, 235, 0) 0%, rgb(133 247 184 / 45%) 50%, rgb(117 229 160 / 60%) 100%);
-  border-top: 1px solid rgba(82, 178, 137, 0.15);
-}
-
-/* Center header texts and pill badge */
-.faq-header {
-  max-width: 760px;
-  margin: 0 auto 30px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.faq-header .stat-pill,
-.faq-header .faq-pill-wrap {
-  margin: 0 auto 12px auto;
-  display: inline-flex;
-}
-
-.faq-title,
-.faq-subtitle {
-  text-align: center;
-  width: 100%;
-}
-
-.faq-accordion {
-  max-width: 760px;
-  margin: 0 auto;
-}
-.faq-answer ol.route-steps {
-  text-align: left;
-  display: inline-block;
-  margin: 0 auto;
-  padding-left: 20px;
-}
-
-.faq-answer ol.route-steps ul {
-  list-style-type: disc;
-  padding-left: 18px;
-  margin: 4px 0 8px;
-}
-
-
-/* Frosted glass FAQ cards that blend with the background */
-.faq-item {
-  background: rgba(255, 255, 255, 0.72) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.8) !important;
-  border-radius: 14px;
-  margin-bottom: 12px;
-  overflow: hidden;
-  box-shadow: 0 4px 20px rgba(20, 60, 40, 0.05);
-  transition: all 0.25s ease;
-}
-
-.faq-item:hover {
-  background: rgba(255, 255, 255, 0.9) !important;
-  border-color: rgba(82, 178, 137, 0.4) !important;
-  transform: translateY(-1px);
-}
-
-/* Centered question text with right-pinned chevron */
-.faq-question {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-  padding: 18px 48px;
-  background: transparent !important;
-  border: none;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  color: var(--text-main, #142017) !important;
-  text-align: center;
-}
-
-.faq-question span {
-  text-align: center;
-  width: 100%;
-}
-
-.faq-chevron {
-  position: absolute;
-  right: 22px;
-  font-size: 16px;
-  color: var(--text-muted, #405545);
-  transition: transform 0.25s ease;
-}
-
-.faq-item.active .faq-chevron {
-  transform: rotate(180deg);
-  color: var(--signal, #198754);
-}
-
-/* Answer text centered */
-.faq-answer {
-  max-height: 0;
-  overflow: hidden;
-  opacity: 0;
-  transition: max-height 0.3s ease-out, opacity 0.25s ease-out;
-  padding: 0 22px;
-  background: transparent !important;
-}
-
-.faq-item.active .faq-answer {
-  opacity: 1;
-  padding-top: 8px;
-}
-
-.faq-answer p {
-  margin: 0;
-  padding-bottom: 16px;
-  font-size: 13.5px;
-  line-height: 1.6;
-  text-align: center;
-  color: var(--text-muted, #405545) !important;
-}
-
-/* Seamless footer merge */
-.site-footer {
-  border-top: none !important;
-  margin-top: 0 !important;
-  padding-top: 20px !important;
-  background: rgb(117 229 160 / 60%) !important;
-  background-image: none !important;
-}
-.ticker-band { background: var(--signal); overflow: hidden; padding: 14px 0; border-top: 1px solid var(--line); }
-.ticker-track { display: flex; width: max-content; animation: tickerScroll 22s linear infinite; }
-.ticker-track span { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 13px; letter-spacing: 0.05em; color: var(--btn-solid-color); white-space: nowrap; padding: 0 28px; text-transform: uppercase; }
-
-.site-footer {
-  margin-top: auto;
-  padding: 50px 20px 36px;
-  border-top: 1px solid rgba(82, 178, 137, 0.25);
-  background-color: #F6F4EB;
-  background-image: 
-   radial-gradient(at 15% 20%, rgb(54 225 143 / 65%) 0px, transparent 55%), radial-gradient(at 85% 15%, rgb(49 207 110 / 70%) 0px, transparent 50%), radial-gradient(at 50% 80%, rgba(98, 182, 143, 0.40) 0px, transparent 60%), radial-gradient(at 90% 85%, rgba(246, 244, 235, 1) 0px, transparent 40%);
-  background-size: 100% 100%;
-  display: flex;
-  justify-content: center;
-  position: relative;
-}
-
-/* Dark Mode Yellow/Gold Ambient Gradient */
-/* Dark Mode: Pure Cyber/Electric Yellow & Dark Backdrop */
-body.dark .faq-section,
-[data-theme='dark'] .faq-section {
-  background-color: #0E0E0E !important;
-  background: linear-gradient(
-    180deg,
-    rgba(14, 14, 14, 0.2) 0%,
-    rgba(254, 222, 0, 0.28) 50%,
-    rgba(255, 234, 32, 0.52) 100%
-  ) !important;
-  border-top: 1px solid rgba(254, 222, 0, 0.35) !important;
-}
-/* Ensure dark, high-contrast text inside FAQ answer cards */
-body.dark .faq-answer,
-body.dark .faq-answer *,
-[data-theme='dark'] .faq-answer,
-[data-theme='dark'] .faq-answer * {
-  color: #141414 !important; /* Crisp dark slate/black */
-}
-
-/* Fix route list layout and left alignment */
-.faq-answer .route-steps {
-  text-align: left;
-  display: inline-block;
-  margin: 10px auto 0;
-  padding-left: 24px;
-  line-height: 1.7;
-}
-
-.faq-answer .route-steps li {
-  margin-bottom: 8px;
-  color: #141414 !important;
-}
-
-.faq-answer .route-steps ul {
-  list-style-type: disc;
-  padding-left: 20px;
-  margin: 4px 0 6px;
-}
-
-.faq-answer .route-steps ul li {
-  color: #333333 !important;
-  font-size: 13px;
-}
-body.dark .faq-title,
-[data-theme='dark'] .faq-title {
-  color: #FEDE00 !important;
-}
-
-body.dark .faq-subtitle,
-[data-theme='dark'] .faq-subtitle {
-  color: #E2E8F0 !important;
-}
-
-/* Crisp light cards with electric-yellow accents */
-body.dark .faq-item,
-[data-theme='dark'] .faq-item {
-  background: rgba(254, 249, 195, 0.92) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  border: 1px solid #FEDE00 !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45) !important;
-}
-
-body.dark .faq-item:hover,
-[data-theme='dark'] .faq-item:hover {
-  background: #FEF9C3 !important;
-  border-color: #FFEA20 !important;
-  box-shadow: 0 4px 24px rgba(254, 222, 0, 0.3) !important;
-}
-
-body.dark .faq-question span,
-[data-theme='dark'] .faq-question span {
-  color: #141414 !important;
-}
-
-body.dark .faq-chevron,
-[data-theme='dark'] .faq-chevron {
-  color: #141414 !important;
-}
-
-body.dark .faq-answer p,
-[data-theme='dark'] .faq-answer p {
-  color: #262626 !important;
-}
-
-/* Seamless footer match in pure yellow */
-body.dark .site-footer,
-[data-theme='dark'] .site-footer {
-  background: rgba(255, 234, 32, 0.52) !important;
-  background-image: none !important;
-  border-top: none !important;
-  margin-top: 0 !important;
-  padding-top: 20px !important;
-}
-.footer-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  text-align: center;
-}
-
-.footer-profile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
-
-.dev-avatar {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid var(--signal);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-  margin-bottom: 2px;
-}
-
-.dev-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 6px 18px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--slate);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
-}
-
-.dev-name strong {
-  color: var(--text);
-  font-weight: 700;
-}
-
-.footer-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--signal);
-  box-shadow: 0 0 0 3px var(--signal-dim);
-}
-
-.dev-sub {
-  margin: 0;
-  font-family: "Inter", sans-serif;
-  font-size: 12px;
-  color: var(--slate);
-  letter-spacing: 0.02em;
-}
-
-.footer-socials {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 4px;
-}
-
-.footer-socials a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: var(--panel) !important;
-  border: 1px solid var(--line) !important;
-  color: var(--text) !important;
-  box-shadow: var(--pill-shadow);
-  text-decoration: none;
-  transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-
-.footer-socials a svg {
-  display: block;
-  stroke: currentColor;
-}
-
-.footer-socials a:hover {
-  color: var(--signal) !important;
-  border-color: var(--signal) !important;
-  transform: translateY(-3px);
-}
-@media (max-width: 760px) {
-  .hero-rail { display: none; }
-  .hero-visual { display: none; }
-.hero-content { 
-    padding-left: 20px !important; 
-    padding-right: 20px !important; 
-    padding-bottom: 72px !important; 
-  }
-  .hero-bottom-word { padding-left: 0; }
-}
-/* Profile Button Box & Hover */
-.nav-profile-btn {
-  flex: 0 0 auto !important;
-  margin: 0 16px 0 auto !important;
-  padding: 8px 14px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  border-radius: 8px !important;
-  background: rgba(255, 255, 255, 0.05) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  color: #8A96A8 !important;
-  font-family: 'IBM Plex Mono', monospace !important;
-  font-size: 11px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.08em !important;
-  text-transform: uppercase !important;
-  cursor: pointer !important;
-  transition: all 0.2s ease !important;
-}
-
-:root .nav-profile-btn:hover,
-[data-theme="light"] .nav-profile-btn:hover {
-  background: rgba(47, 145, 96, 0.16) !important;
-  border-color: #2F9160 !important;
-  color: #2F9160 !important;
-  box-shadow: 0 0 10px rgba(47, 145, 96, 0.25) !important;
-}
-
-[data-theme="dark"] .nav-profile-btn:hover,
-body.dark .nav-profile-btn:hover {
-  background: rgba(245, 228, 0, 0.14) !important;
-  border-color: #F5E400 !important;
-  color: #F5E400 !important;
-  box-shadow: 0 0 12px rgba(245, 228, 0, 0.35) !important;
-}
-</style>
-<style>
-/* Responsive Mobile Table Scroll & Layout Fix */
-@media (max-width: 768px) {
-  #routineForm,
-  .routine-section,
-  .card,
-  form {
-    max-width: 100% !important;
-    overflow-x: hidden !important;
-  }
-
-  table {
-    display: block !important;
-    width: 100% !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    white-space: nowrap !important;
-  }
-
-  table td:first-child,
-  table th:first-child {
-    position: sticky !important;
-    left: 0 !important;
-    background: inherit !important;
-    z-index: 2 !important;
-    padding-right: 12px !important;
-    font-weight: 700 !important;
-  }
-
-  select {
-    padding: 6px 4px !important;
-    font-size: 13px !important;
-    min-width: 48px !important;
-  }
-
-  td {
-    padding: 8px 4px !important;
-  }
-}
-</style>
-<style>
-/* Fix Mobile Side Gap & Center Layout */
-html, body {
-  width: 100% !important;
-  max-width: 100% !important;
-  overflow-x: hidden !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-*, *::before, *::after {
-  box-sizing: border-box !important;
-}
-
-@media (max-width: 768px) {
-  main,
-  .container,
-  #dashboardView,
-  #routineView,
-  .content-wrapper {
-    width: 100% !important;
-    max-width: 100% !important;
-    padding-left: 14px !important;
-    padding-right: 14px !important;
-    margin: 0 auto !important;
-    box-sizing: border-box !important;
-  }
-
-  .card,
-  .dashboard-card,
-  .routine-card,
-  section {
-    width: 100% !important;
-    max-width: 100% !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    box-sizing: border-box !important;
-  }
-
-  table {
-    width: 100% !important;
-  }
-}
-</style>
-<style>
-/* Perfect Mobile Fit for Weekly Routine Table */
-@media (max-width: 768px) {
-  #routineForm,
-  .routine-section,
-  .card {
-    padding-left: 8px !important;
-    padding-right: 8px !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-  }
-
-  table {
-    width: 100% !important;
-    border-spacing: 0 !important;
-  }
-
-  table td, table th {
-    padding: 6px 2px !important;
-    font-size: 11px !important;
-  }
-
-  table td:first-child {
-    font-size: 11px !important;
-    font-weight: 700 !important;
-    min-width: 62px !important;
-    padding-left: 2px !important;
-  }
-
-  select {
-    padding: 4px 1px !important;
-    font-size: 11px !important;
-    min-width: 34px !important;
-    height: 32px !important;
-    border-radius: 4px !important;
-  }
-
-  input[type="checkbox"] {
-    transform: scale(0.85) !important;
-    margin: 0 2px 0 0 !important;
-  }
-
-  label:has(input[type="checkbox"]),
-  td:last-child {
-    font-size: 10px !important;
-    white-space: nowrap !important;
-  }
-}
-</style>
-<style>
-/* Modern Mobile UX/UI for Weekly Routine */
-@media (max-width: 650px) {
-  #routineForm table,
-  .routine-table,
-  table {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 12px !important;
-    width: 100% !important;
-    border-collapse: separate !important;
-  }
-
-  table thead {
-    display: none !important;
-  }
-
-  table tbody {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 10px !important;
-    width: 100% !important;
-  }
-
-  table tbody tr {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    background: inherit !important;
-    border: 1px solid #848688 !important;
-    border-radius: 12px !important;
-    padding: 12px 14px !important;
-    gap: 8px !important;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.03) !important;
-  }
-
-  body.dark table tbody tr,
-  [data-theme="dark"] table tbody tr {
-    background: #18181b !important;
-    border-color: #27272a !important;
-  }
-
-  table tbody tr td:first-child {
-    font-size: 15px !important;
-    font-weight: 700 !important;
-    color: #1b4332 !important;
-    padding: 0 !important;
-    border: none !important;
-    background: transparent !important;
-  }
-
-  body.dark table tbody tr td:first-child,
-  [data-theme="dark"] table tbody tr td:first-child {
-    color: #facc15 !important;
-  }
-
-  table tbody tr td:last-child {
-    display: flex !important;
-    align-items: center !important;
-    gap: 5px !important;
-    padding: 0 !important;
-    margin-left: auto !important;
-    font-size: 12px !important;
-    font-weight: 600 !important;
-    color: #64748b !important;
-  }
-
-  table tbody tr td:not(:first-child):not(:last-child) {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 3px !important;
-    padding: 0 !important;
-    background: transparent !important;
-    border: none !important;
-  }
-
-  select {
-    height: 38px !important;
-    padding: 4px 8px !important;
-    border-radius: 8px !important;
-    border: 1px solid #cbd5e1 !important;
-    background-color: #f8fafc !important;
-    font-size: 13px !important;
-    font-weight: 600 !important;
-    color: #0f172a !important;
-  }
-
-  body.dark select,
-  [data-theme="dark"] select {
-    background-color: #27272a !important;
-    border-color: #3f3f46 !important;
-    color:#facc15 !important;
-  }
-
-  #routineForm button,
-  button[type="submit"] {
-    width: 100% !important;
-    height: 46px !important;
-    border-radius: 10px !important;
-    font-size: 14px !important;
-    font-weight: 700 !important;
-    margin-top: 10px !important;
-  }
-}
-</style>
-
-<style>
-@media (max-width: 768px) {
-  *, *::before, *::after { box-sizing: border-box !important; }
-  body { overflow-x: hidden !important; width: 100vw !important; padding: 0 !important; margin: 0 !important; }
-  nav, header, .navbar { display: flex !important; flex-wrap: wrap !important; justify-content: space-between !important; padding: 10px 14px !important; gap: 8px !important; }
-  nav button, nav a, .nav-item { font-size: 11px !important; padding: 6px 8px !important; }
-  .day-row, .routine-row, tr { display: flex !important; flex-direction: column !important; padding: 10px !important; margin-bottom: 10px !important; border: 1px solid rgba(255,255,255,0.1) !important; border-radius: 8px !important; width: 100% !important; }
-  .day-row > *, .routine-row > * { width: 100% !important; margin-bottom: 6px !important; }
-  select, input[type="text"], input[type="number"] { font-size: 13px !important; padding: 6px !important; height: auto !important; }
-  .day-tabs, .tabs { display: flex !important; overflow-x: auto !important; white-space: nowrap !important; gap: 6px !important; padding-bottom: 8px !important; }
-  .day-tabs button, .tab-btn { flex: 0 0 auto !important; padding: 8px 12px !important; font-size: 12px !important; }
-  table, thead, tbody, th, td { display: block !important; width: 100% !important; }
-  h1 { font-size: 2rem !important; }
-}
-</style>
-<style>
-/* Modern Mobile Day Cards */
-@media (max-width: 768px) {
-  .routine-row, .day-row, tr, [class*="day-"] {
-    display: flex !important;
-    flex-direction: column !important;
-    background: inherit !important;
-    border: 1.5px solid #3e3e3c!important;
-    border-radius: 12px !important;
-    padding: 14px 16px !important;
-    margin-bottom: 14px !important;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.04) !important;
-  }
-
-  .day-name, h4, h5, .routine-row strong, .day-label {
-    font-size: 15px !important;
-    font-weight: 700 !important;
-    color: #1e293b !important;
-    margin-bottom: 10px !important;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-
-  select {
-    background-color: #f8fafc !important;
-    border: 1px solid #cbd5e1 !important;
-    border-radius: 8px !important;
-    padding: 8px 10px !important;
-    font-size: 14px !important;
-    font-weight: 500 !important;
-    min-width: 58px !important;
-  }
-
-  input[type="checkbox"] {
-    width: 18px !important;
-    height: 18px !important;
-    accent-color: #15803d !important;
-    cursor: pointer !important;
-  }
-
-  label {
-    font-size: 13px !important;
-    font-weight: 600 !important;
-    color: #475569 !important;
-  }
-}
-</style>
-
-<style>body.dark #routineForm tr, [data-theme='dark'] #routineForm tr, body.dark .card, [data-theme='dark'] .card { border:none !important; }</style>
-<style>
-/* Dashboard Table Mobile Grid Fix */
-@media (max-width: 768px) {
-  table.board,
-  table.board thead,
-  table.board tbody {
-    display: block !important;
-    width: 100% !important;
-  }
-
-  table.board thead {
-    display: none !important;
-  }
-
-  table.board tbody tr {
-    display: grid !important;
-    grid-template-columns: repeat(4, 1fr) !important;
-    gap: 8px !important;
-    background: var(--panel) !important;
-    border: 1.5px solid var(--line) !important;
-    border-radius: 10px !important;
-    padding: 12px 14px !important;
-    margin-bottom: 12px !important;
-  }
-
-  table.board tbody tr td[data-label="Route"] {
-    grid-column: 1 / 2 !important;
-    display: flex !important;
-    align-items: center !important;
-    padding: 0 !important;
-    border: none !important;
-  }
-
-  table.board tbody tr td[data-label="Departs"] {
-    grid-column: 2 / 5 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    padding: 0 !important;
-    font-size: 15px !important;
-    font-weight: 700 !important;
-    border: none !important;
-  }
-
-  table.board tbody tr td[data-label="CLG"],
-  table.board tbody tr td[data-label="SR"],
-  table.board tbody tr td[data-label="KP"],
-  table.board tbody tr td[data-label="Total"] {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 6px 4px !important;
-    background: var(--paper) !important;
-    border-radius: 6px !important;
-    border: 1px solid var(--line) !important;
-  }
-
-  table.board tbody tr td[data-label="CLG"]::before,
-  table.board tbody tr td[data-label="SR"]::before,
-  table.board tbody tr td[data-label="KP"]::before,
-  table.board tbody tr td[data-label="Total"]::before {
-    content: attr(data-label) !important;
-    font-size: 10px !important;
-    font-family: "IBM Plex Mono", monospace !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.05em !important;
-    color: var(--slate) !important;
-    margin-bottom: 2px !important;
-  }
-
-  table.board tbody tr td[data-label="Total"] {
-    border-color: var(--signal) !important;
-  }
-
-  table.board tbody tr td[data-label="Total"]::before {
-    color: var(--accent) !important;
-  }
-}
-</style>
+<meta name="theme-color" content="#16231D" />
+<!-- Link preview (WhatsApp, Messenger, Facebook, Telegram, X). The server fills in the site address. -->
+<link rel="canonical" href="__ORIGIN__/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Transport Desk" />
+<meta property="og:title" content="Transport Desk - live campus bus routine" />
+<meta property="og:description" content="Live campus bus routine, schedule and student demand tracker for Daffodil International University." />
+<meta property="og:url" content="__ORIGIN__/" />
+<meta property="og:image" content="__ORIGIN__/og-image.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Transport Desk logo: a yellow bus" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Transport Desk - live campus bus routine" />
+<meta name="twitter:description" content="Live campus bus routine, schedule and student demand tracker for DIU." />
+<meta name="twitter:image" content="__ORIGIN__/og-image.png" />
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/spacegrotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/shared/fonts.css">
+<link rel="stylesheet" href="/css/icons.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/chat.css">
+<link rel="stylesheet" href="/css/footer.css">
+<link rel="stylesheet" href="/css/polish.css">
+<script src="/js/theme.js"></script>
 </head>
 <body>
 
-<div class="preview-switch">
-  <button class="active" data-page="home">Home</button>
-  <button data-page="routine">Submit routine</button>
-  <button data-page="dashboard">Dashboard</button>
-<button type="button" id="openProfileBtn" class="nav-profile-btn">
+<a class="sr-only" href="#main">Skip to content</a>
+
+<div class="preview-switch" role="navigation" aria-label="Main">
+  <button type="button" class="active" data-page="home">Home</button>
+  <button type="button" data-page="routine">Submit routine</button>
+  <button type="button" data-page="dashboard">Dashboard</button>
+  <button type="button" id="openProfileBtn" class="nav-profile-btn" aria-label="Profile" data-action="open-modal" data-modal="profileModal" aria-haspopup="dialog">
     <i class="ti ti-user" style="font-size: 13px;"></i><span id="profileNavLabel">PROFILE</span>
   </button>
+  <button type="button" id="langToggle" class="nav-profile-btn lang-toggle" data-no-i18n aria-label="বাংলায় দেখুন" aria-pressed="false">বাংলা</button>
   <label class="theme-toggle-slider" for="themeToggle" title="Toggle light/dark mode">
-      <input type="checkbox" id="themeToggle" />
+      <input type="checkbox" id="themeToggle" aria-label="Dark mode" />
       <span class="slider-track">
         <!-- Sun icon (Left) -->
         <svg class="slider-icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -1258,6 +76,7 @@ html, body {
     </label>
 </div>
 
+<main id="main" tabindex="-1">
 <div class="page active" id="page-home">
   <div class="hero-body-wrap">
     <header class="hero-nav">
@@ -1268,53 +87,42 @@ html, body {
     <section class="hero">
       <div class="hero-blob hero-blob-a" aria-hidden="true"></div>
       <div class="hero-blob hero-blob-b" aria-hidden="true"></div>
-      <aside class="hero-sidebar-menu">
-  
- <nav class="sidebar-links">
-         <button type="button" id="openNoticeBtn" onclick="openNoticeModalDirect(event)" class="sidebar-item active" data-action="announcement" style="position: relative; display: flex; align-items: center; justify-content: space-between;">
-  <div style="display: flex; align-items: center; gap: 10px;">
-    <i class="ti ti-bell"></i>
-    <span>Notice</span>
-  </div>
-  <span id="noticeBadgeDot" style="display: none; width: 9px; height: 9px; min-width: 9px; min-height: 9px; background: #FF3B30; border: 2px solid #FFFFFF; border-radius: 50%; box-shadow: 0 0 8px rgba(255, 59, 48, 0.9); margin-left: auto;"></span>
-</button>
-          <button type="button" id="openScheduleBtn" onclick="openScheduleModalDirect(event)" class="sidebar-item" data-action="schedule">
-  <i class="ti ti-calendar-time"></i>
-  <span>Schedule</span>
-</button>
-
-
-            <button type="button" id="openRoutesBtn" onclick="openRoutesModalDirect(event)" class="sidebar-item" data-action="routes">
-  <i class="ti ti-route"></i>
-  <span>Routes</span>
-</button>
-            <button class="sidebar-item" data-action="rules">
-              <i class="ti ti-shield-check"></i>
-              <span>Rules</span>
-            </button>
-            <button class="sidebar-item" data-action="groups">
-              <i class="ti ti-users-group"></i>
-              <span>Groups</span>
-            </button>
-            <button class="sidebar-item" data-action="complain">
-              <i class="ti ti-message-report"></i>
-              <span>Complain</span>
-            </button>
-          </nav>
-</aside>
+      <aside class="hero-sidebar-menu" aria-label="Quick access">
+        <nav class="sidebar-links">
+          <button type="button" class="sidebar-item has-dot" data-action="open-modal" data-modal="noticeModal" aria-haspopup="dialog">
+            <span class="si-main"><i class="ti ti-bell"></i><span>Notice</span></span>
+            <span id="noticeBadgeDot" class="notice-dot" aria-label="New notice"></span>
+          </button>
+          <button type="button" class="sidebar-item" data-action="open-modal" data-modal="scheduleModal" aria-haspopup="dialog">
+            <i class="ti ti-calendar-time"></i><span>Schedule</span>
+          </button>
+          <button type="button" class="sidebar-item" data-action="open-modal" data-modal="routesModal" aria-haspopup="dialog">
+            <i class="ti ti-route"></i><span>Routes</span>
+          </button>
+          <button type="button" class="sidebar-item" data-action="open-modal" data-modal="rulesModal" aria-haspopup="dialog">
+            <i class="ti ti-shield-check"></i><span>Rules</span>
+          </button>
+          <button type="button" class="sidebar-item" data-action="open-modal" data-modal="groupsModal" aria-haspopup="dialog">
+            <i class="ti ti-users-group"></i><span>Groups</span>
+          </button>
+          <button type="button" class="sidebar-item" data-action="open-modal" data-modal="complainModal" aria-haspopup="dialog">
+            <i class="ti ti-message-report"></i><span>Complain</span>
+          </button>
+        </nav>
+      </aside>
       <div class="hero-content">
         <p class="hero-count">01<span>/02</span></p>
         <h1 class="hero-title">A <span class="accent-word">SMARTER<svg class="squiggle" viewBox="0 0 200 90" preserveAspectRatio="none"><path d="M8,45 C8,15 45,6 100,6 C160,6 192,18 192,45 C192,74 155,84 100,84 C42,84 8,72 8,45 Z"/></svg></span><br/>WAY TO<br/>RIDE.</h1>
         <p class="hero-copy">No more guessing which bus to run. Transport Desk turns messy class routines into a live, real-time passenger demand board.</p>
         <div class="hero-ctas">
-          <a class="btn-solid" data-goto="routine">Submit routine</a>
-          <a class="btn-ghost" data-goto="dashboard">View live board <span class="arrow">&rarr;</span></a>
+          <a class="btn-solid" data-goto="routine" role="button" tabindex="0">Submit routine</a>
+          <a class="btn-ghost" data-goto="dashboard" role="button" tabindex="0">View live board <span class="arrow">&rarr;</span></a>
         </div>
         <div class="hero-stats" style="display: flex; align-items: center; gap: 12px; margin-top: 14px;">
           <span class="stat-pill"><span class="stat-dot"></span>Sat-Thu only</span>
-          <a class="btn-solid" href="#committee" style="display: inline-flex; align-items: center; text-decoration: none;">
+          <button type="button" class="btn-solid" data-action="open-modal" data-modal="committeeModal" style="display: inline-flex; align-items: center; margin: 0;" aria-haspopup="dialog">
             <i class="ti ti-users" style="margin-right: 6px; font-size: 1.1em;"></i>Committee Members
-          </a>
+          </button>
         </div>
         <div class="hero-dots"><span class="dot active"></span><span class="dot"></span></div>
         <div class="hero-bottom-word">BOARDING!</div>
@@ -1337,13 +145,8 @@ html, body {
           </g>
         </svg>
       </div>
-      <div class="hero-rail hero-rail-right">
-        <a href="#" aria-label="Facebook"><i class="ti ti-brand-facebook"></i></a>
-        <a href="#" aria-label="Twitter"><i class="ti ti-brand-twitter"></i></a>
-        <a href="#" aria-label="Mail"><i class="ti ti-mail"></i></a>
-      </div>
     </section>
-    <section class="ticker-band"><div class="ticker-track" id="tickerTrack"></div></section>
+    <section class="ticker-band" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></section>
   </div>
 </div>
 
@@ -1351,34 +154,37 @@ html, body {
   <div class="topband">
     <div class="topband-inner">
       <h1>Submit your class routine</h1>
-      <p class="subtitle">This is how we know which bus you actually need — no Friday, Sat&ndash;Thu only.</p>
+      <p class="subtitle">This is how we know which bus you actually need &mdash; no Friday, Sat&ndash;Thu only.</p>
     </div>
   </div>
   <div class="container">
     <div class="card">
-      <h3>Student</h3>
-      <label>Student ID</label>
-      <input id="studentId" placeholder="e.g. 242-15-776" />
-      <label>Full name</label>
-      <input id="name" placeholder="Your name" />
-      <label>Semester system</label>
+      <h2>Student</h2>
+      <label for="studentId">Student ID</label>
+      <input id="studentId" placeholder="e.g. 242-15-776" autocomplete="off" maxlength="24" />
+      <label for="name">Full name</label>
+      <input id="name" placeholder="Your name" autocomplete="name" maxlength="60" />
+      <label for="semesterSystem">Semester system</label>
       <select id="semesterSystem">
-  <option value="tri" selected>Tri-semester</option>
-  <option value="bi">Bi-semester</option>
-</select>
-<label>Station</label>
-          <select id="station">
-            <option value="Collegate" selected>Collegate</option>
-            <option value="Station Road">Station Road</option>
-            <option value="Kamarpara">Kamarpara</option>
-          </select>
+        <option value="tri" selected>Tri-semester</option>
+        <option value="bi">Bi-semester</option>
+      </select>
+      <label for="station">Station</label>
+      <select id="station">
+        <option value="Collegate" selected>Collegate</option>
+        <option value="Station Road">Station Road</option>
+        <option value="Kamarpara">Kamarpara</option>
+      </select>
     </div>
     <div class="card">
-      <h3>Weekly routine</h3>
+      <h2>Weekly routine</h2>
       <p class="card-note">Select your preferred going and coming bus for each day. Check "No class" for a day off.</p>
+      <div class="card-actions">
+        <button type="button" class="btn btn-quiet btn-sm" data-action="copy-first-day"><i class="ti ti-copy"></i> Copy Saturday to all days</button>
+      </div>
       <div id="dayRows"></div>
-      <button id="submitBtn">Save routine</button>
-      <div id="status"></div>
+      <button id="submitBtn" type="button">Save routine</button>
+      <div id="status" role="status" aria-live="polite"></div>
     </div>
   </div>
 </div>
@@ -1387,1930 +193,234 @@ html, body {
   <div class="topband">
     <div class="topband-inner">
       <h1>Bus demand board</h1>
-      <p class="subtitle">Real student counts per bus, pulled from submitted routines.</p>
+      <p class="subtitle">Real student counts per station.</p>
     </div>
   </div>
   <div class="container">
-    <div class="tabs" id="dayTabs"></div>
+    <div class="tabs" id="dayTabs" role="tablist" aria-label="Day"></div>
     <div class="filter-row">
-      <label style="margin:0">Semester system</label>
+      <label for="filterSelect" style="margin:0">Semester system</label>
       <select id="filterSelect">
         <option value="both">Both (Bi + Tri)</option>
         <option value="bi">Bi only</option>
         <option value="tri">Tri only</option>
       </select>
     </div>
+    <div class="board-meta"><span><span class="live-dot"></span>Live &middot; refreshes every minute</span><span id="boardUpdated"></span></div>
     <div class="card">
-      <h3>Going — to campus</h3>
-      <table class="board" id="goingTable"><thead><tr><th>Route</th><th>Departs</th><th style="text-align:center">Clg</th><th style="text-align:center">SR</th><th style="text-align:center">KP</th><th style="text-align:right; color:#7a7878;">Total</th></tr></thead><tbody></tbody></table>
+      <h2>Going &mdash; to campus</h2>
+      <table class="board" id="goingTable"><thead><tr><th>Route</th><th>Departs</th><th style="text-align:center">Clg</th><th style="text-align:center">SR</th><th style="text-align:center">KP</th><th style="text-align:right">Total</th></tr></thead><tbody></tbody></table>
     </div>
     <div class="card">
-      <h3>Coming — from campus</h3>
-      <table class="board" id="comingTable"><thead><tr><th>Route</th><th>Departs</th><th style="text-align:center">Clg</th><th style="text-align:center">SR</th><th style="text-align:center">KP</th><th style="text-align:right; color:#7a7878;">Total</th></tr></thead><tbody></tbody></table>
+      <h2>Coming &mdash; from campus</h2>
+      <table class="board" id="comingTable"><thead><tr><th>Route</th><th>Departs</th><th style="text-align:center">Clg</th><th style="text-align:center">SR</th><th style="text-align:center">KP</th><th style="text-align:right">Total</th></tr></thead><tbody></tbody></table>
     </div>
     <div id="unmatchedBox" class="unmatched" style="display:none"></div>
   </div>
 </div>
-<!-- Questions & Queries Section -->
-  <section class="faq-section" id="faq">
-    <div class="faq-header">
-      <span class="stat-pill"><span class="stat-dot"></span>FAQ</span>
-      <h2 class="faq-title">Questions & Queries</h2>
-      <p class="faq-subtitle">Common questions about campus transport, routines, and schedules.</p>
-    </div>
 
-    <div class="faq-accordion">
-      <div class="faq-item">
-        <button class="faq-question" type="button">
-          <span>HOW TO REACH DAFFODIL WITH LOCAL TRANSPORT?</span>
-          <i class="ti ti-chevron-down faq-chevron"></i>
-        </button>
-        <div class="faq-answer">
-         <div>
-  
-  <ol class="route-steps">
-  <li>
-    <strong>Collegate theke Station Road:</strong>
-    <ul>
-      <li>Rickshaw bhara: 20 Tk</li>
-      <li>Bus bhara: 10 Tk</li>
-    </ul>
-  </li>
-  <li>
-    <strong>Station Road theke Kamarpara Mini Bus Stand:</strong> Mini bus e uthte hobe.
-  </li>
-  <li>
-    <strong>Kamarpara theke Ashulia Bazar:</strong>
-    <ul>
-      <li>Mini-Bus bhara: 20tk</li>
-    </ul>
-  </li>
-  <li>
-    <strong>Ashulia Bazar theke DIU:</strong>
-    <ul>
-      <li>Rickshaw/Auto bhara: 40 Tk</li>
-    </ul>
-  </li>
-</ol>
-  
-</div>
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <button class="faq-question" type="button">
-          <span>Do buses run on Friday?</span>
-          <i class="ti ti-chevron-down faq-chevron"></i>
-        </button>
-        <div class="faq-answer">
-          <p>Yes, buses do run on Friday as well — please check the schedule.</p>
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <button class="faq-question" type="button">
-          <span>Can I edit my submitted routine?</span>
-          <i class="ti ti-chevron-down faq-chevron"></i>
-        </button>
-        <div class="faq-answer">
-          <p>Yes, submit the form again using your Student ID. The system updates your previous submission automatically.</p>
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <button class="faq-question" type="button">
-          <span>How do I report route issues?</span>
-          <i class="ti ti-chevron-down faq-chevron"></i>
-        </button>
-        <div class="faq-answer">
-          <p>Use the complaint box if you don't want to share your name or want to do it anonymously, or you can just complain directly in the Messenger group.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
+</main>
 
 <footer class="site-footer">
-  <div class="footer-container">
-    <div class="footer-profile">
-      <img src="/avatar.jpg" alt="SM RAHAT" class="dev-avatar" />
-      <div class="dev-name">
-        <span class="footer-dot"></span>
-        Built by <strong>SM RAHAT</strong>
-      </div>
-      <p class="dev-sub">CSE (Batch 67) &bull; Daffodil International University</p>
+  <div class="sf-inner">
+    <div class="sf-top">
+      <div class="sf-logo">TRANSPORT<span>DESK</span></div>
+      <nav class="sf-links" aria-label="Quick links">
+        <button type="button" data-action="open-modal" data-modal="scheduleModal" aria-haspopup="dialog">Schedule</button>
+        <button type="button" data-action="open-modal" data-modal="routesModal" aria-haspopup="dialog">Routes</button>
+        <button type="button" data-action="open-modal" data-modal="rulesModal" aria-haspopup="dialog">Rules</button>
+        <button type="button" data-action="open-modal" data-modal="groupsModal" aria-haspopup="dialog">Groups</button>
+        <button type="button" data-action="open-modal" data-modal="complainModal" aria-haspopup="dialog">Complain</button>
+        <button type="button" data-action="open-modal" data-modal="committeeModal" aria-haspopup="dialog">Committee</button>
+      </nav>
     </div>
-
-    <div class="footer-socials">
-          <a href="https://www.linkedin.com/in/smrahat67" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
-              <rect x="2" y="9" width="4" height="12"></rect>
-              <circle cx="4" cy="4" r="2"></circle>
-            </svg>
-          </a>
-          <a href="https://www.facebook.com/share/1YKiTPcZb1/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Facebook">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
-            </svg>
-          </a>
-          <a href="https://www.instagram.com/sm_rahat67" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-            </svg>
-          </a>
-        </div>
+    <div class="sf-bottom">
+      <div class="sf-dev">
+        <img src="/avatar.jpg" alt="SM RAHAT" class="sf-avatar" />
+        <div><strong>Built by Kuchupuchu</strong><span>CSE (Batch 67) &bull; Daffodil International University</span></div>
+      </div>
+      <div class="sf-socials">
+        <a href="https://www.linkedin.com/in/smrahat67" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg></a>
+        <a href="https://www.facebook.com/share/1YKiTPcZb1/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Facebook"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg></a>
+        <a href="https://www.instagram.com/sm_rahat67" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg></a>
+      </div>
     </div>
   </div>
 </footer>
-<!-- Profile & Staff Management Modal -->
-<div id="profileModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:99999; align-items:center; justify-content:center; backdrop-filter:blur(6px); padding:16px;">
-  <div style="background:var(--panel); border:1px solid var(--line); border-radius:12px; width:100%; max-width:520px; padding:24px; color:var(--text); max-height:88vh; overflow-y:auto; box-shadow:var(--float-shadow); box-sizing:border-box;">
-    
-    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:16px;">
-  <h3 style="margin:0; font-family:'Space Grotesk', sans-serif; font-size:17px; color:var(--signal);">STUDENT PROFILE</h3>
-      <button id="closeProfileModal" type="button" style="background:transparent; color:var(--slate); border:none; font-size:24px; cursor:pointer; margin:0; padding:0; line-height:1;">&times;</button>
+
+<!-- ============ Profile (students only; committee sign in on the admin site) ============ -->
+<div class="modal" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileTitle" hidden>
+  <div class="modal-card narrow">
+    <div class="modal-head">
+      <h2 class="modal-title" id="profileTitle"><i class="ti ti-user-circle"></i> Profile</h2>
+      <button type="button" class="modal-close" data-action="close-modal" aria-label="Close">&times;</button>
     </div>
-
-    <form id="profileForm">
-      <label style="margin-top:0;">Student ID</label>
-      <input id="profIdInput" placeholder="e.g. 242-15-776" required />
-      <label>Full Name</label>
-      <input id="profNameInput" placeholder="Your Full Name" required />
-      
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; flex-wrap:wrap; gap:8px;">
-        <div style="display:flex; gap:8px; align-items:center;">
-          <button type="submit" style="margin:0; background:var(--signal); color:var(--btn-solid-color); font-weight:700;">Save Profile</button>
-          <button type="button" id="logoutBtn" style="margin:0; background:var(--alert); color:#fff; font-weight:700; display:none;">Log Out</button>
+    <div class="modal-body">
+      <form id="profileForm" autocomplete="off" novalidate>
+        <div class="field">
+          <label for="profIdInput">Student ID</label>
+          <input id="profIdInput" placeholder="e.g. 242-15-776" required maxlength="24" autocomplete="username" />
         </div>
-        <span id="profRoleDisplay" style="font-family:'IBM Plex Mono', monospace; font-size:11px; font-weight:700; padding:4px 8px; border-radius:4px; background:var(--signal-dim); color:var(--signal); border:1px solid var(--signal); display:none;"></span>
-      </div>
-      
-      <div id="profStatus" style="font-size:12px; margin-top:8px; font-family:'IBM Plex Mono', monospace;"></div>
-    </form>
-
-    <div id="staffSection" style="display:none; margin-top:22px; padding-top:16px; border-top:1px solid var(--line);">
-      <h4 style="margin:0 0 10px; font-family:'Space Grotesk', sans-serif; font-size:14px; text-transform:uppercase; color:var(--signal);">Appoint / Promote Staff</h4>
-      
-      <form id="assignRoleForm" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
-        <input id="targetIdInput" placeholder="Student ID" required style="flex:1; min-width:120px;" />
-       
-        <select id="targetRoleSelect" style="width:auto;">
-          <option value="executive">Executive</option>
-          <option value="admin">Admin</option>
-        </select>
-        <button type="submit" style="margin:0; padding:8px 14px; background:var(--signal); color:var(--btn-solid-color); font-weight:700;">Assign</button>
+        <div class="field">
+          <label for="profNameInput">Full Name</label>
+          <input id="profNameInput" placeholder="Your Full Name" maxlength="60" autocomplete="name" />
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary" id="profSubmitBtn">Save Profile</button>
+          <button type="button" class="btn btn-danger" id="logoutBtn" data-action="logout" hidden>Log out</button>
+        </div>
+        <div id="profStatus" class="form-status" role="status" aria-live="polite"></div>
+        <p class="hint">No password needed. Committee members sign in on the committee site.</p>
       </form>
-
-      <h4 style="margin:16px 0 8px; font-family:'Space Grotesk', sans-serif; font-size:13px; text-transform:uppercase; color:var(--slate);">All Staff Members</h4>
-      <div style="overflow-x:auto;">
-        <table style="width:100%; border-collapse:collapse; font-size:12px; font-family:'IBM Plex Mono', monospace;">
-          <thead>
-            <tr style="border-bottom:1px solid var(--line); text-align:left; color:var(--slate);">
-              <th style="padding:6px;">ID</th>
-              <th style="padding:6px;">Name</th>
-              <th style="padding:6px;">Role</th>
-              <th style="padding:6px; text-align:right;">Action</th>
-            </tr>
-          </thead>
-          <tbody id="staffTableBody"></tbody>
-        </table>
-      </div>
     </div>
   </div>
 </div>
-<script>
-/* Router & Switcher */
-function showPage(name) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.getElementById('page-' + name).classList.add('active');
-  document.querySelectorAll('.preview-switch button').forEach(b => b.classList.toggle('active', b.dataset.page === name));
-  if (name === 'dashboard') loadLiveDemand();
-}
-document.querySelectorAll('.preview-switch > button[data-page]').forEach(b => b.addEventListener('click', () => showPage(b.dataset.page)));
-document.querySelectorAll('[data-goto]').forEach(el => el.addEventListener('click', () => showPage(el.dataset.goto)));
 
-
-const themeToggle = document.getElementById('themeToggle');
-
-if (themeToggle) {
-  // Sync slider if page loaded in dark mode
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  themeToggle.checked = isDark;
-
-  themeToggle.addEventListener('change', () => {
-    const goingDark = themeToggle.checked;
-    document.documentElement.setAttribute('data-theme', goingDark ? 'dark' : 'light');
-  });
-}
-
-/* Marquee Stream */
-const GOING = ["7:00 AM", "8:30 AM", "10:00 AM", "12:00 PM"];
-const COMING = ["11:30 AM", "1:30 PM", "4:20 PM", "6:10 PM"];
-const tickerItems = [...GOING.map(t => `Going ${t}`), ...COMING.map(t => `Coming ${t}`)];
-const track = document.getElementById("tickerTrack");
-const fullList = [...tickerItems, ...tickerItems];
-track.innerHTML = fullList.map(item => `<span>${item}</span>`).join("");
-
-/* Intake Form Setup */
-const DAYS = ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"];
-const dayRowsEl = document.getElementById("dayRows");
-
-// Schedule options
-const GOING_BUSES = [
-  { value: "07:00", text: "7:00 AM" },
-  { value: "08:30", text: "8:30 AM" },
-  { value: "10:00", text: "10:00 AM" },
-  { value: "12:00", text: "12:00 PM" }
-];
-
-const COMING_BUSES = [
-  { value: "11:15", text: "11:15 AM" },
-  { value: "13:30", text: "1:30 PM" },
-  { value: "16:20", text: "4:20 PM" },
-  { value: "18:10", text: "6:10 PM" }
-];
-
-dayRowsEl.innerHTML = "";
-
-for (const day of DAYS) {
-  const row = document.createElement("div");
-  row.className = "day-row";
-  row.innerHTML = `
-    <label style="font-weight: 600; min-width: 90px;">${day}</label>
-    <div>
-      <select id="going-${day}">
-        ${GOING_BUSES.map(b => `<option value="${b.value}" ${b.value === "07:00" ? "selected" : ""}>${b.text}</option>`).join("")}
-      </select>
+<!-- ============ Notices ============ -->
+<div class="modal" id="noticeModal" role="dialog" aria-modal="true" aria-labelledby="noticeTitle" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 class="modal-title" id="noticeTitle"><i class="ti ti-bell"></i> Transport notices</h2>
+      <button type="button" class="modal-close" data-action="close-modal" aria-label="Close">&times;</button>
     </div>
-    <div>
-      <select id="coming-${day}">
-        ${COMING_BUSES.map(b => `<option value="${b.value}" ${b.value === "11:15" ? "selected" : ""}>${b.text}</option>`).join("")}
-      </select>
-    </div>
-    <label class="skip-label"><input type="checkbox" id="skip-${day}" /> No class</label>
-  `;
-  dayRowsEl.appendChild(row);
-
-  const skip = row.querySelector(`#skip-${day}`);
-  const goingSelect = row.querySelector(`#going-${day}`);
-  const comingSelect = row.querySelector(`#coming-${day}`);
-
-  skip.addEventListener("change", () => {
-    goingSelect.disabled = skip.checked;
-    comingSelect.disabled = skip.checked;
-  });
-}
-
-/* API: Submit Routine to Real Backend */
-document.getElementById("submitBtn").addEventListener("click", async () => {
-  const statusEl = document.getElementById("status");
-  const studentId = document.getElementById("studentId").value.trim();
-  const name = document.getElementById("name").value.trim();
-  const semesterSystem = document.getElementById("semesterSystem").value;
-  const station = document.getElementById("station").value;
-
-  if (!studentId || !name) {
-    statusEl.textContent = "Please fill in your Student ID and Name.";
-    statusEl.className = "err";
-    return;
-  }
-
-  const routine = {};
-  for (const day of DAYS) {
-    const isOff = document.getElementById(`skip-${day}`).checked;
-    if (isOff) {
-      routine[day] = null;
-    } else {
-      routine[day] = {
-        first: document.getElementById(`going-${day}`).value,
-        last: document.getElementById(`coming-${day}`).value
-      };
-    }
-  }
-
-  statusEl.textContent = "Saving preferences...";
-  statusEl.className = "";
-
-  try {
-    const res = await fetch("/api/routine", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ studentId, name, semesterSystem, station, routine })
-    });
-    const result = await res.json();
-    if (!res.ok) throw new Error(result.error || "Submission failed");
-    statusEl.textContent = "Saved! Your preferred bus choices have been recorded.";
-    statusEl.className = "ok";
-  } catch (err) {
-    statusEl.textContent = err.message;
-    statusEl.className = "err";
-  }
-});
-
-/* Dashboard Setup & Fetch API */
-let selectedDay = "Saturday";
-const dayTabsEl = document.getElementById("dayTabs");
-const filterSelect = document.getElementById("filterSelect");
-
-for (const day of DAYS) {
-  const tab = document.createElement("div");
-  tab.className = "tab" + (day === selectedDay ? " active" : "");
-  tab.textContent = day;
-  tab.addEventListener("click", () => {
-    selectedDay = day;
-    document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
-    tab.classList.add("active");
-    loadLiveDemand();
-  });
-  dayTabsEl.appendChild(tab);
-}
-filterSelect.addEventListener("change", loadLiveDemand);
-
-function renderTable(tableId, rows, prefix) {
-  const tbody = document.querySelector(`#${tableId} tbody`);
-  tbody.innerHTML = "";
-  rows.forEach((row, i) => {
-    const tr = document.createElement("tr");
-    const count = row.count ?? row.total ?? 0;
-    const countClass = count === 0 ? "board-count zero" : "board-count";
-    tr.innerHTML = `
-      <td data-label="Route"><span class="route-badge">${prefix}${i + 1}</span></td>
-      <td data-label="Departs" class="board-time">${row.display}</td>
-      <td data-label="CLG" style="text-align:center; font-weight:600;">${row.Clg ?? 0}</td>
-      <td data-label="SR" style="text-align:center; font-weight:600;">${row.SR ?? 0}</td>
-      <td data-label="KP" style="text-align:center; font-weight:600;">${row.KP ?? 0}</td>
-      <td data-label="Total" style="text-align:right" class="${countClass}">${count}</td>
-    `;
-    tbody.appendChild(tr);
-  });
-}
-
-async function loadLiveDemand() {
-  const filter = filterSelect.value;
-  try {
-    const res = await fetch(`/api/demand?day=${encodeURIComponent(selectedDay)}&filter=${encodeURIComponent(filter)}`);
-    const data = await res.json();
-    renderTable("goingTable", data.going, "G");
-    renderTable("comingTable", data.coming, "C");
-
-    const unmatchedBox = document.getElementById("unmatchedBox");
-    if (data.unmatchedCount > 0) {
-      unmatchedBox.style.display = "block";
-      unmatchedBox.textContent = `${data.unmatchedCount} student schedule requirement(s) fall outside all scheduled bus hours.`;
-    } else {
-      unmatchedBox.style.display = "none";
-    }
-  } catch (err) {
-    console.error("Failed to fetch live demand:", err);
-  }
-}
-</script>
-
-<style id="theme-border-fix">
-/* 1. Remove Yellow Outline from Page / Outer Sections */
-html, body, main, #mainContainer, .container, #dashboardView, #routineView, section.card {
-  border-color: #27272a !important;
-  outline: none !important;
-}
-
-/* 2. Turn Individual Day Cards (Saturday, Sunday, Monday, etc.) Yellow */
-[data-theme="dark"] #routineForm tr,
-.dark #routineForm tr,
-body.dark #routineForm tr,
-[data-theme="dark"] tr,
-.dark tr,
-body.dark tr,
-[data-theme="dark"] .day-card,
-.dark .day-card,
-[data-theme="dark"] .routine-row,
-.dark .routine-row,
-[data-theme="dark"] fieldset,
-.dark fieldset {
-  border: 1.5px solid none !important;
-  border-radius: 12px !important;
-  background-color: #18181b !important;
-}
-.day-row select {
-  font-weight: 700;
-  font-size: 0.95rem;
-  color: var(--text);
-}
-
-.time-col {
-  font-weight: 700 !important;
-}
-.day-row select {
-  font-weight: 700;
-  font-size: 0.95rem;
-  color: var(--text);
-}
-
-.day-row label,
-.day-row .skip-label,
-.day-row .day-name,
-.day-row span {
-  font-weight: 800 !important;
-  color: var(--text);
-}
-
-.time-col {
-  font-weight: 700 !important;
-}
-.preview-switch {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.theme-toggle-slider {
-  position: relative;
-  display: inline-block;
-  width: 68px;
-  height: 34px;
-  cursor: pointer;
-  user-select: none;
-  /* Shift left by 8px and up by 4px */
-  transform: translate(-8px, -4px);
-}
-
-.theme-toggle-slider input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-  position: absolute;
-}
-
-.slider-track {
-  position: absolute;
-  inset: 0;
-  border-radius: 999px;
-  background: #202b24;
-  box-shadow: inset 1px 2px 4px rgba(0, 0, 0, 0.45);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 8px;
-  transition: background-color 0.25s ease;
-}
-
-.slider-icon {
-  width: 15px;
-  height: 15px;
-  stroke: #6b7280;
-  z-index: 1;
-}
-
-.slider-knob {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
-  z-index: 2;
-}
-
-.knob-icon {
-  width: 17px;
-  height: 17px;
-  position: absolute;
-  transition: opacity 0.2s ease;
-}
-
-.active-sun {
-  opacity: 1;
-}
-
-.active-moon {
-  opacity: 0;
-}
-
-/* Checked / Light-to-Dark State */
-.theme-toggle-slider input:checked + .slider-track {
-  background: #111827;
-}
-
-.theme-toggle-slider input:checked ~ .slider-knob {
-  transform: translateX(34px);
-  background: #1f2937;
-}
-
-.theme-toggle-slider input:checked ~ .slider-knob .active-sun {
-  opacity: 0;
-}
-
-.theme-toggle-slider input:checked ~ .slider-knob .active-moon {
-  opacity: 1;
-}
-/* Sun icon inside knob -> Green */
-.slider-knob .active-sun {
-  stroke: #10b981 !important;
-}
-
-/* Moon icon inside knob -> Yellow */
-.slider-knob .active-moon {
-  stroke: #facc15 !important;
-}
-
-</style>
-
-
-<script>
-  document.querySelectorAll('.faq-question').forEach((button) => {
-    button.addEventListener('click', () => {
-      const currentItem = button.closest('.faq-item');
-      const currentAnswer = currentItem.querySelector('.faq-answer');
-      const isOpen = currentItem.classList.contains('active');
-
-      // Close all other open items
-      document.querySelectorAll('.faq-item').forEach((item) => {
-        item.classList.remove('active');
-        const ans = item.querySelector('.faq-answer');
-        if (ans) ans.style.maxHeight = null;
-      });
-
-      // Open the clicked one if it was previously closed
-      if (!isOpen) {
-        currentItem.classList.add('active');
-        currentAnswer.style.maxHeight = currentAnswer.scrollHeight + 'px';
-      }
-    });
-  });
-  /* Profile & Staff Modal Logic */
-let localUser = JSON.parse(localStorage.getItem("transport_user") || "null");
-
-const profileModal = document.getElementById("profileModal");
-const openProfileBtn = document.getElementById("openProfileBtn");
-const closeProfileModal = document.getElementById("closeProfileModal");
-const profileForm = document.getElementById("profileForm");
-const profIdInput = document.getElementById("profIdInput");
-const profNameInput = document.getElementById("profNameInput");
-const profRoleDisplay = document.getElementById("profRoleDisplay");
-const profStatus = document.getElementById("profStatus");
-const profileNavLabel = document.getElementById("profileNavLabel");
-const staffSection = document.getElementById("staffSection");
-const assignRoleForm = document.getElementById("assignRoleForm");
-const staffTableBody = document.getElementById("staffTableBody");
-
-function updateProfileUI() {
-  localUser = JSON.parse(localStorage.getItem("transport_user") || "null");
-  const logoutBtn = document.getElementById("logoutBtn");
-
-  if (localUser && localUser.studentId) {
-    profIdInput.value = localUser.studentId;
-    profNameInput.value = localUser.name;
-    profileNavLabel.textContent = localUser.name.split(" ")[0].toUpperCase();
-    
-    if (logoutBtn) logoutBtn.style.display = "inline-block";
-
-    const role = String(localUser.role || "student").toLowerCase();
-    if (["admin", "superadmin", "executive"].includes(role)) {
-      profRoleDisplay.style.display = "inline-block";
-      profRoleDisplay.textContent = role.toUpperCase();
-    } else {
-      profRoleDisplay.style.display = "none";
-    }
-
-    const intakeId = document.getElementById("studentId");
-    const intakeName = document.getElementById("name");
-    if (intakeId && !intakeId.value) intakeId.value = localUser.studentId;
-    if (intakeName && !intakeName.value) intakeName.value = localUser.name;
-
-    if (["superadmin", "admin"].includes(role)) {
-      staffSection.style.display = "block";
-      fetchStaffList();
-    } else {
-      staffSection.style.display = "none";
-    }
-  } else {
-    profileNavLabel.textContent = "PROFILE";
-    if (logoutBtn) logoutBtn.style.display = "none";
-    profRoleDisplay.style.display = "none";
-    staffSection.style.display = "none";
-  }
-
-  if (typeof syncNoticeAdminView === "function") syncNoticeAdminView();
-  if (typeof syncScheduleStaffControls === "function") syncScheduleStaffControls();
-}
-
-// Log Out Handler
-document.getElementById("logoutBtn")?.addEventListener("click", () => {
-  if (confirm("Are you sure you want to log out?")) {
-    localStorage.removeItem("transport_user");
-    localUser = null;
-    location.reload();
-  }
-});
-
-openProfileBtn.addEventListener("click", () => {
-  profileModal.style.display = "flex";
-  updateProfileUI();
-});
-
-closeProfileModal.addEventListener("click", () => {
-  profileModal.style.display = "none";
-});
-
-// Save or Register Profile
-profileForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const studentId = profIdInput.value.trim();
-  const name = profNameInput.value.trim();
-
-  profStatus.textContent = "Saving...";
-  profStatus.style.color = "var(--slate)";
-
-  try {
-    const res = await fetch("/api/auth/profile", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ studentId, name })
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error);
-
-    localUser = data.user;
-    localStorage.setItem("transport_user", JSON.stringify(localUser));
-    profStatus.textContent = "Saved successfully!";
-    profStatus.style.color = "var(--ok)";
-    updateProfileUI();
-  } catch (err) {
-    profStatus.textContent = err.message;
-    profStatus.style.color = "var(--alert)";
-  }
-});
-
-// Fetch All Staff Members
-async function fetchStaffList() {
-  try {
-    const res = await fetch("/api/auth/users");
-    const list = await res.json();
-    staffTableBody.innerHTML = "";
-
-    list.forEach((u) => {
-      const tr = document.createElement("tr");
-      tr.style.borderBottom = "1px solid var(--line)";
-      const isSuper = u.isPermanentSuperAdmin || u.role === "superadmin";
-
-      tr.innerHTML = `
-        <td style="padding: 6px;">${u.studentId}</td>
-        <td style="padding: 6px;">${u.name}</td>
-        <td style="padding: 6px;"><span style="text-transform: uppercase; font-size: 10px; font-weight: 700; color: var(--signal);">${u.role}</span></td>
-        <td style="padding: 6px; text-align: right;">
-          ${
-            isSuper
-              ? `<span style="color: var(--slate); font-size: 11px;">Protected</span>`
-              : `<button onclick="handleDeleteUser('${u.studentId}')" style="margin: 0; padding: 3px 8px; font-size: 10px; background: var(--alert); color: #fff; border-radius: 4px;">Remove</button>`
-          }
-        </td>
-      `;
-      staffTableBody.appendChild(tr);
-    });
-  } catch (err) {
-    console.error("Failed to load staff list:", err);
-  }
-}
-
-// Appoint or Promote Member
-assignRoleForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const targetStudentId = document.getElementById("targetIdInput").value.trim();
-  const targetRole = document.getElementById("targetRoleSelect").value;
-
-  try {
-    const res = await fetch("/api/auth/assign-role", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        actorStudentId: localUser.studentId,
-        targetStudentId,
-        targetRole
-      })
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error);
-
-    document.getElementById("targetIdInput").value = "";
-    fetchStaffList();
-  } catch (err) {
-    alert(err.message);
-  }
-});
-
-// Remove User Handler
-window.handleDeleteUser = async function (targetStudentId) {
-  if (!confirm(`Are you sure you want to remove user ${targetStudentId}?`)) return;
-
-  try {
-    const res = await fetch("/api/auth/remove-user", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        actorStudentId: localUser.studentId,
-        targetStudentId
-      })
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error);
-
-    if (localUser.studentId === targetStudentId) {
-      localStorage.removeItem("transport_user");
-      location.reload();
-      return;
-    }
-
-    fetchStaffList();
-  } catch (err) {
-    alert(err.message);
-  }
-};
-
-// Initial sync
-/* Notice Panel Logic */
-window.openNoticeModalDirect = function(e) {
-  if (e) {
-    e.preventDefault();
-    e.stopPropagation();
-  }
-  const modal = document.getElementById("noticeModal");
-  if (modal) {
-    modal.style.display = "flex";
-    syncNoticeAdminView();
-    loadNotices();
-    dismissNoticeBadge();
-  }
-};
-
-function syncNoticeAdminView() {
-  const formWrap = document.getElementById("adminNoticeFormWrap");
-  if (!formWrap) return;
-  const isStaff = localUser && ["superadmin", "admin", "executive"].includes(localUser.role);
-  formWrap.style.display = isStaff ? "block" : "none";
-}
-
-async function checkNewNotices() {
-  try {
-    const res = await fetch("/api/notices");
-    const notices = await res.json();
-    if (Array.isArray(notices) && notices.length > 0) {
-      const latestNoticeId = notices[0]._id;
-      const seenNoticeId = localStorage.getItem("last_seen_notice_id");
-      const dot = document.getElementById("noticeBadgeDot");
-      if (dot && latestNoticeId !== seenNoticeId) {
-        dot.style.display = "inline-block";
-      }
-    }
-  } catch (err) {
-    console.error("Failed to check notices:", err);
-  }
-}
-
-async function dismissNoticeBadge() {
-  const dot = document.getElementById("noticeBadgeDot");
-  if (dot) dot.style.display = "none";
-
-  try {
-    const res = await fetch("/api/notices");
-    const notices = await res.json();
-    if (Array.isArray(notices) && notices.length > 0) {
-      localStorage.setItem("last_seen_notice_id", notices[0]._id);
-    }
-  } catch (err) {
-    console.error("Failed to update last seen notice:", err);
-  }
-}
-async function loadNotices() {
-  const container = document.getElementById("noticeListContainer");
-  if (!container) return;
-
-  try {
-    const res = await fetch("/api/notices");
-    const notices = await res.json();
-    container.innerHTML = "";
-
-    if (!Array.isArray(notices) || notices.length === 0) {
-      container.innerHTML = `
-        <div style="text-align:center; padding: 28px 12px; color: var(--slate);">
-          <i class="ti ti-bell-off" style="font-size: 26px; display: block; margin-bottom: 6px; opacity: 0.6;"></i>
-          <p style="margin: 0; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;">No notice</p>
-        </div>
-      `;
-      return;
-    }
-
-   
-
-    const isStaff = localUser && ["superadmin", "admin", "executive"].includes(localUser.role);
-
-    notices.forEach((n) => {
-      const card = document.createElement("div");
-      card.style.cssText = `border:1px solid ${n.important ? 'var(--alert)' : 'var(--line)'}; background:var(--panel); border-radius:8px; padding:12px 14px; margin-bottom: 8px;`;
-
-      const dateObj = new Date(n.createdAt);
-      const formattedDate = dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-      const formattedTime = dateObj.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
-
-      card.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:4px; gap:8px;">
-          <strong style="font-size:14px; color:${n.important ? 'var(--alert)' : 'var(--text)'};">${n.title}</strong>
-          <span style="font-size:11px; color:var(--slate); font-family:'IBM Plex Mono', monospace; white-space:nowrap; text-align:right;">
-            ${formattedDate} &bull; ${formattedTime}
-          </span>
-        </div>
-        <p style="font-size:13px; color:var(--text); margin:6px 0 10px; line-height:1.5;">${n.content}</p>
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:10px; color:var(--slate); text-transform:uppercase; font-family:'IBM Plex Mono', monospace;">By ${n.authorName}</span>
-          ${isStaff ? `<button onclick="deleteNotice('${n._id}')" style="margin:0; padding:2px 8px; font-size:10px; background:var(--alert); color:#fff; border-radius:4px; cursor:pointer;">Delete</button>` : ''}
-        </div>
-      `;
-      container.appendChild(card);
-    });
-  } catch (err) {
-    container.innerHTML = `
-      <div style="text-align:center; padding: 28px 12px; color: var(--slate);">
-        <p style="margin: 0; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;">No notice</p>
-      </div>
-    `;
-  }
-}
-
-document.addEventListener("click", async (e) => {
-  if (e.target && e.target.id === "submitNoticeBtn") {
-    const titleInput = document.getElementById("noticeTitleInput");
-    const contentInput = document.getElementById("noticeContentInput");
-    const importantCheck = document.getElementById("noticeImportantCheck");
-
-    const title = titleInput ? titleInput.value.trim() : "";
-    const content = contentInput ? contentInput.value.trim() : "";
-    const important = importantCheck ? importantCheck.checked : false;
-
-    if (!title || !content) {
-      alert("Please enter a title and content.");
-      return;
-    }
-
-    try {
-      const res = await fetch("/api/notices", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          actorStudentId: localUser?.studentId,
-          title,
-          content,
-          important
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-
-      if (titleInput) titleInput.value = "";
-      if (contentInput) contentInput.value = "";
-      if (importantCheck) importantCheck.checked = false;
-      loadNotices();
-    } catch (err) {
-      alert(err.message);
-    }
-  }
-});
-
-window.deleteNotice = async function(id) {
-  if (!confirm("Are you sure you want to delete this notice?")) return;
-  try {
-    const res = await fetch(`/api/notices/${id}`, {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ actorStudentId: localUser?.studentId })
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error);
-    loadNotices();
-  } catch (err) {
-    alert(err.message);
-  }
-};
-
-checkNewNotices();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* Clean & Reliable Schedule Manager */
-let globalScheduleDoc = null;
-let currentRegionIndex = 0;
-let isScheduleEditing = false;
-
-window.openScheduleModalDirect = async function(e) {
-  if (e) { e.preventDefault(); e.stopPropagation(); }
-  const modal = document.getElementById("scheduleModal");
-  if (modal) {
-    modal.style.display = "flex";
-    syncScheduleStaffControls();
-    await loadScheduleData();
-    syncScheduleStaffControls();
-  }
-};
-
-function syncScheduleStaffControls() {
-  const controls = document.getElementById("schStaffEditControls");
-  if (!controls) return;
-  localUser = JSON.parse(localStorage.getItem("transport_user") || "null");
-  const role = (localUser && localUser.role) ? String(localUser.role).toLowerCase() : "";
-  const isStaff = ["superadmin", "admin", "executive"].includes(role);
-  controls.style.display = isStaff ? "flex" : "none";
-}
-
-async function loadScheduleData() {
-  try {
-    const res = await fetch("/api/schedule");
-    globalScheduleDoc = await res.json();
-    if (!globalScheduleDoc.regions || globalScheduleDoc.regions.length === 0) {
-      globalScheduleDoc = { regions: [{ regionKey: "tongi", regionName: "Tongi", satThuRoutes: [], fridayRoutes: [] }] };
-    }
-  } catch (err) {
-    globalScheduleDoc = { regions: [{ regionKey: "tongi", regionName: "Tongi", satThuRoutes: [], fridayRoutes: [] }] };
-  }
-  renderRegionTabs();
-  renderScheduleUI();
-}
-
-function renderRegionTabs() {
-  const tabContainer = document.getElementById("scheduleRegionTabs");
-  if (!tabContainer || !globalScheduleDoc || !globalScheduleDoc.regions) return;
-
-  const isStaff = localUser && ["superadmin", "admin", "executive"].includes(String(localUser.role).toLowerCase());
-
-  tabContainer.innerHTML = globalScheduleDoc.regions.map((reg, idx) => {
-    const isActive = idx === currentRegionIndex;
-    const activeStyle = isActive
-      ? "background:var(--signal); color:var(--btn-solid-color); border-color:var(--signal); font-weight:800;"
-      : "background:var(--paper); color:var(--slate); border-color:var(--line); font-weight:600;";
-
-    const removeBtn = (isScheduleEditing && isStaff && globalScheduleDoc.regions.length > 1)
-      ? `<span onclick="removeRegionTab(event, ${idx})" style="margin-left:7px; font-weight:800; color:#ef4444; cursor:pointer;">✕</span>`
-      : "";
-
-    return `
-      <div style="display:inline-flex; align-items:center; border:1px solid; border-radius:6px; padding:5px 10px; font-size:12px; font-family:'IBM Plex Mono', monospace; text-transform:uppercase; ${activeStyle}">
-        <span onclick="switchScheduleRegion(${idx})" style="cursor:pointer;">${reg.regionName}</span>
-        ${removeBtn}
-      </div>
-    `;
-  }).join("");
-}
-
-window.switchScheduleRegion = function(idx) {
-  if (isScheduleEditing) harvestDOMInputs();
-  currentRegionIndex = idx;
-  isScheduleEditing = false;
-  const editBtn = document.getElementById("toggleScheduleEditBtn");
-  const saveBtn = document.getElementById("saveScheduleBtn");
-  if (editBtn) editBtn.textContent = "EDIT ROUTES & PINS";
-  if (saveBtn) saveBtn.style.display = "none";
-
-  renderRegionTabs();
-  renderScheduleUI();
-};
-
-function renderScheduleUI() {
-  if (!globalScheduleDoc || !globalScheduleDoc.regions || !globalScheduleDoc.regions[currentRegionIndex]) return;
-  const active = globalScheduleDoc.regions[currentRegionIndex];
-
-  document.getElementById("schCommunityTitle").textContent = active.communityTitle || "Tongi Transport Community";
-  document.getElementById("schSemesterTitle").textContent = active.semesterTitle || "Transport Schedule for Fall 2026";
-  document.getElementById("schNoticeNote").textContent = active.noticeNote || "";
-
-  const renderRoutes = (routes, containerId) => {
-    const container = document.getElementById(containerId);
-    if (!container) return;
-    if (!routes || routes.length === 0) {
-      container.innerHTML = `<p style="text-align:center; color:var(--slate); font-size:13px; margin:10px 0;">No routes scheduled.</p>`;
-      return;
-    }
-
-    container.innerHTML = routes.map((r) => {
-      const stopsHtml = (r.stops || []).map((s, idx) => {
-        const bg = idx % 2 === 0 ? "rgba(255, 255, 255, 0.05)" : "var(--panel)";
-       const rawMapUrl = s.mapUrl ? s.mapUrl.trim() : "";
-        const formattedMapUrl = rawMapUrl && !rawMapUrl.startsWith("http://") && !rawMapUrl.startsWith("https://") 
-          ? "https://" + rawMapUrl 
-          : rawMapUrl;
-
-        const pinHtml = formattedMapUrl
-          ? `<a href="${formattedMapUrl}" target="_blank" rel="noopener noreferrer" title="View location on Google Maps" style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%; background:rgba(239, 68, 68, 0.14); border:1px solid rgba(239, 68, 68, 0.45); color:#ef4444; margin-left:8px; text-decoration:none;">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="#ef4444" stroke="#ef4444" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
-              </svg>
-            </a>`
-          : "";
-
-        return `
-          <div style="background:${bg}; padding:9px 12px; display:flex; align-items:center; justify-content:center; border-bottom:1px solid var(--line); font-size:13.5px; font-weight:700; color:var(--text);">
-            <span>${s.time}</span>
-            <span style="font-weight:600; color:var(--slate); margin-left:6px;">${s.note || ""}</span>
-            ${pinHtml}
-          </div>
-        `;
-      }).join("");
-
-      return `
-        <div style="border-radius:8px; overflow:hidden; border:1px solid var(--line); margin-bottom:14px; background:var(--panel);">
-          <div style="background:${r.themeColor || '#2563eb'}; color:#ffffff; font-weight:700; font-size:14px; text-align:center; padding:8px 12px;">
-            ${r.routeTitle}
-          </div>
-          <div>${stopsHtml || '<p style="text-align:center; color:var(--slate); font-size:12px; margin:8px 0;">No stops added</p>'}</div>
-        </div>
-      `;
-    }).join("");
-  };
-
-  renderRoutes(active.satThuRoutes, "satThuRoutesContainer");
-  renderRoutes(active.fridayRoutes, "fridayRoutesContainer");
-}
-
-window.toggleScheduleEditDirect = function() {
-  if (isScheduleEditing) harvestDOMInputs();
-  isScheduleEditing = !isScheduleEditing;
-  const editBtn = document.getElementById("toggleScheduleEditBtn");
-  const saveBtn = document.getElementById("saveScheduleBtn");
-
-  if (editBtn) editBtn.textContent = isScheduleEditing ? "Cancel Edit" : "EDIT ROUTES & PINS";
-  if (saveBtn) saveBtn.style.display = isScheduleEditing ? "inline-block" : "none";
-
-  renderRegionTabs();
-
-  if (isScheduleEditing) {
-    enableInlineScheduleEditing();
-  } else {
-    renderScheduleUI();
-  }
-};
-
-function enableInlineScheduleEditing() {
-  const active = globalScheduleDoc?.regions?.[currentRegionIndex];
-  if (!active) return;
-
-  if (!Array.isArray(active.satThuRoutes)) active.satThuRoutes = [];
-  if (!Array.isArray(active.fridayRoutes)) active.fridayRoutes = [];
-
-  const commEl = document.getElementById("schCommunityTitle");
-  const semEl = document.getElementById("schSemesterTitle");
-  const noteEl = document.getElementById("schNoticeNote");
-
-  if (commEl) commEl.innerHTML = `<input id="editSchCommunity" value="${active.communityTitle || ''}" placeholder="Community Title" style="width:100%; text-align:center; font-weight:800; font-size:16px; padding:6px; background:var(--panel); color:var(--signal); border:1px solid var(--line); border-radius:4px;" />`;
-  if (semEl) semEl.innerHTML = `<input id="editSchTitle" value="${active.semesterTitle || ''}" placeholder="Semester Title" style="width:100%; text-align:center; font-weight:700; font-size:13px; padding:4px; background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:4px; margin-top:4px;" />`;
-  if (noteEl) noteEl.innerHTML = `<textarea id="editSchNotice" rows="2" placeholder="Notice Note" style="width:100%; font-size:12px; padding:6px; background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:4px;">${active.noticeNote || ''}</textarea>`;
-
-  const renderEditContainer = (routes, containerId, sectionKey) => {
-    const container = document.getElementById(containerId);
-    if (!container) return;
-
-    let html = "";
-    (routes || []).forEach((r, rIdx) => {
-      let stopsHtml = (r.stops || []).map((s, sIdx) => `
-        <div class="edit-stop-row" style="display:flex; flex-direction:column; gap:4px; padding:6px 8px; background:var(--panel); border-bottom:1px solid var(--line); margin-bottom:4px; border-radius:4px;">
-          <div style="display:flex; gap:6px; align-items:center;">
-            <input class="stop-time-input" value="${s.time || ''}" placeholder="Time" style="width:110px; font-weight:700; font-size:12px; padding:4px; background:var(--paper); color:var(--text); border:1px solid var(--line); border-radius:4px;" />
-            <input class="stop-note-input" value="${s.note || ''}" placeholder="Note" style="flex:1; font-size:12px; padding:4px; background:var(--paper); color:var(--text); border:1px solid var(--line); border-radius:4px;" />
-            <button type="button" onclick="removeStopRow('${sectionKey}', ${rIdx}, ${sIdx})" style="margin:0; padding:4px 8px; background:#ef4444; color:#fff; border:none; border-radius:4px; font-size:11px; cursor:pointer;">✕</button>
-          </div>
-          <input class="stop-map-input" value="${s.mapUrl || ''}" placeholder="Google Maps Pin Link" style="font-size:11px; padding:4px; background:var(--paper); color:var(--text); border:1px dashed var(--line); border-radius:4px;" />
-        </div>
-      `).join("");
-
-      html += `
-        <div class="edit-route-card" style="border:1.5px solid var(--line); border-radius:8px; padding:10px; margin-bottom:12px; background:var(--paper);">
-          <div style="display:flex; gap:6px; margin-bottom:8px; align-items:center;">
-            <input class="route-title-input" value="${r.routeTitle || ''}" placeholder="Route Title" style="flex:1; font-weight:700; font-size:13px; padding:6px; background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:4px;" />
-            <input class="route-color-input" type="color" value="${r.themeColor || '#2563eb'}" style="width:38px; height:32px; padding:0; border:none; cursor:pointer; border-radius:4px;" />
-            <button type="button" onclick="removeRouteCard('${sectionKey}', ${rIdx})" style="margin:0; padding:6px 10px; background:#dc2626; color:#fff; border:none; border-radius:4px; font-size:11px; font-weight:700; cursor:pointer;">Delete</button>
-          </div>
-          <div class="edit-stops-container">${stopsHtml}</div>
-          <button type="button" onclick="addStopRow('${sectionKey}', ${rIdx})" style="margin-top:6px; padding:4px 10px; background:#3b82f6; color:#fff; border:none; font-size:11px; font-weight:700; border-radius:4px; cursor:pointer;">+ Add Bus Stop</button>
-        </div>
-      `;
-    });
-
-    html += `<button type="button" onclick="addNewRouteCard('${sectionKey}')" style="width:100%; padding:8px; background:#10b981; color:#fff; border:none; font-weight:700; font-size:12px; border-radius:6px; margin-top:4px; cursor:pointer;">+ Add New Route Section</button>`;
-    container.innerHTML = html;
-  };
-
-  renderEditContainer(active.satThuRoutes, "satThuRoutesContainer", "satThu");
-  renderEditContainer(active.fridayRoutes, "fridayRoutesContainer", "friday");
-}
-
-function harvestDOMInputs() {
-  const active = globalScheduleDoc?.regions?.[currentRegionIndex];
-  if (!active) return;
-
-  const commEl = document.getElementById("editSchCommunity");
-  const titleEl = document.getElementById("editSchTitle");
-  const noticeEl = document.getElementById("editSchNotice");
-
-  if (commEl) active.communityTitle = commEl.value.trim();
-  if (titleEl) active.semesterTitle = titleEl.value.trim();
-  if (noticeEl) active.noticeNote = noticeEl.value.trim();
-
-  const extractSection = (containerId) => {
-    const container = document.getElementById(containerId);
-    if (!container) return [];
-
-    const cards = container.querySelectorAll(".edit-route-card");
-    const result = [];
-
-    cards.forEach((card) => {
-      const titleInput = card.querySelector(".route-title-input");
-      const colorInput = card.querySelector(".route-color-input");
-      const stopsContainer = card.querySelector(".edit-stops-container");
-
-      const title = titleInput ? titleInput.value.trim() : "Custom Route";
-      const color = colorInput ? colorInput.value : "#2563eb";
-
-      const stopRows = stopsContainer ? stopsContainer.querySelectorAll(".edit-stop-row") : [];
-      const stops = [];
-
-      stopRows.forEach((row) => {
-        const timeInput = row.querySelector(".stop-time-input");
-        const noteInput = row.querySelector(".stop-note-input");
-        const mapInput = row.querySelector(".stop-map-input");
-
-        stops.push({
-          time: timeInput ? timeInput.value.trim() : "",
-          note: noteInput ? noteInput.value.trim() : "",
-          mapUrl: mapInput ? mapInput.value.trim() : ""
-        });
-      });
-
-      result.push({ routeTitle: title, themeColor: color, stops: stops });
-    });
-
-    return result;
-  };
-
-  active.satThuRoutes = extractSection("satThuRoutesContainer");
-  active.fridayRoutes = extractSection("fridayRoutesContainer");
-}
-
-window.addStopRow = function(sectionKey, rIdx) {
-  harvestDOMInputs();
-  const active = globalScheduleDoc.regions[currentRegionIndex];
-  const routes = sectionKey === "satThu" ? active.satThuRoutes : active.fridayRoutes;
-  if (!routes[rIdx].stops) routes[rIdx].stops = [];
-  routes[rIdx].stops.push({ time: "08:00 AM", note: "", mapUrl: "" });
-  enableInlineScheduleEditing();
-};
-
-window.removeStopRow = function(sectionKey, rIdx, sIdx) {
-  harvestDOMInputs();
-  const active = globalScheduleDoc.regions[currentRegionIndex];
-  const routes = sectionKey === "satThu" ? active.satThuRoutes : active.fridayRoutes;
-  routes[rIdx].stops.splice(sIdx, 1);
-  enableInlineScheduleEditing();
-};
-
-window.addNewRouteCard = function(sectionKey) {
-  harvestDOMInputs();
-  const active = globalScheduleDoc.regions[currentRegionIndex];
-  const routes = sectionKey === "satThu" ? active.satThuRoutes : active.fridayRoutes;
-  routes.push({
-    routeTitle: "New Route Title",
-    themeColor: "#2563eb",
-    stops: [{ time: "07:30 AM", note: "", mapUrl: "" }]
-  });
-  enableInlineScheduleEditing();
-};
-
-window.removeRouteCard = function(sectionKey, rIdx) {
-  if (!confirm("Remove this route section?")) return;
-  harvestDOMInputs();
-  const active = globalScheduleDoc.regions[currentRegionIndex];
-  const routes = sectionKey === "satThu" ? active.satThuRoutes : active.fridayRoutes;
-  routes.splice(rIdx, 1);
-  enableInlineScheduleEditing();
-};
-
-window.addNewRegionPrompt = function() {
-  const name = prompt("Enter region name (e.g. Uttara, Mirpur):");
-  if (!name || !name.trim()) return;
-  const cleanName = name.trim();
-  const key = cleanName.toLowerCase().replace(/[^a-z0-9]/g, "");
-
-  globalScheduleDoc.regions.push({
-    regionKey: key,
-    regionName: cleanName,
-    communityTitle: `${cleanName} Transport Community`,
-    semesterTitle: "Transport Schedule for Fall 2026",
-    satThuRoutes: [],
-    fridayRoutes: [],
-    noticeNote: ""
-  });
-
-  currentRegionIndex = globalScheduleDoc.regions.length - 1;
-  renderRegionTabs();
-  enableInlineScheduleEditing();
-};
-
-window.removeRegionTab = function(e, idx) {
-  if (e) { e.preventDefault(); e.stopPropagation(); }
-  if (!confirm("Delete region?")) return;
-  globalScheduleDoc.regions.splice(idx, 1);
-  if (currentRegionIndex >= globalScheduleDoc.regions.length) {
-    currentRegionIndex = Math.max(0, globalScheduleDoc.regions.length - 1);
-  }
-  renderRegionTabs();
-  renderScheduleUI();
-};
-
-window.saveScheduleDirect = async function() {
-  harvestDOMInputs();
-
-  const stored = JSON.parse(localStorage.getItem("transport_user") || "null");
-  const actorId = stored?.studentId || (typeof localUser !== "undefined" && localUser?.studentId) || "096";
-
-  try {
-    const res = await fetch("/api/schedule", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        actorStudentId: String(actorId).trim(),
-        regions: globalScheduleDoc.regions
-      })
-    });
-    const result = await res.json();
-    if (!res.ok) throw new Error(result.error);
-
-    globalScheduleDoc = result.schedule;
-    isScheduleEditing = false;
-
-    const editBtn = document.getElementById("toggleScheduleEditBtn");
-    const saveBtn = document.getElementById("saveScheduleBtn");
-    if (editBtn) editBtn.textContent = "EDIT ROUTES & PINS";
-    if (saveBtn) saveBtn.style.display = "none";
-
-    renderRegionTabs();
-    renderScheduleUI();
-    alert("Changes saved successfully!");
-  } catch (err) {
-    alert("Save failed: " + err.message);
-  }
-};
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* Secure API Request Guard */
-async function secureApiFetch(url, options = {}) {
-  const storedUser = JSON.parse(localStorage.getItem("transport_user") || "null");
-  
-  if (!storedUser || !storedUser.studentId) {
-    alert("Security Alert: You must be logged in with a saved profile to perform this action.");
-    throw new Error("Unauthenticated user session.");
-  }
-
-  // Ensure headers and body include the verified actor credentials
-  options.headers = {
-    "Content-Type": "application/json",
-    ...(options.headers || {})
-  };
-
-  if (options.body && typeof options.body === "string") {
-    try {
-      const parsedBody = JSON.parse(options.body);
-      parsedBody.actorStudentId = storedUser.studentId;
-      options.body = JSON.stringify(parsedBody);
-    } catch (e) {}
-  }
-
-  const response = await fetch(url, options);
-  if (response.status === 403) {
-    throw new Error("Access Denied: Your account does not have administrative privileges.");
-  }
-  return response;
-}
-window.saveScheduleDirect = async function() {
-  // 1. Get current logged-in user from storage
-  let stored = null;
-  try {
-    stored = JSON.parse(localStorage.getItem("transport_user"));
-  } catch (e) {}
-
-  const actorId = stored?.studentId || 
-                  (typeof localUser !== "undefined" && localUser?.studentId) || 
-                  document.getElementById("profIdInput")?.value?.trim() || 
-                  "096";
-
-  if (!globalScheduleDoc || !Array.isArray(globalScheduleDoc.regions)) {
-    globalScheduleDoc = { regions: [] };
-  }
-
-  if (typeof currentRegionIndex === "undefined" || !globalScheduleDoc.regions[currentRegionIndex]) {
-    currentRegionIndex = 0;
-  }
-
-  const active = globalScheduleDoc.regions[currentRegionIndex];
-  const commEl = document.getElementById("editSchCommunity");
-  const titleEl = document.getElementById("editSchTitle");
-  const noticeEl = document.getElementById("editSchNotice");
-
-  if (commEl && commEl.value) active.communityTitle = commEl.value.trim();
-  if (titleEl && titleEl.value) active.semesterTitle = titleEl.value.trim();
-  if (noticeEl && noticeEl.value) active.noticeNote = noticeEl.value.trim();
-
-  // Harvest data from the edit DOM inputs
-  const extractSection = (containerId) => {
-    const container = document.getElementById(containerId);
-    if (!container) return [];
-
-    const cards = container.querySelectorAll(".edit-route-card");
-    const result = [];
-
-    cards.forEach((card) => {
-      const titleInput = card.querySelector(".route-title-input");
-      const colorInput = card.querySelector(".route-color-input");
-      const stopsContainer = card.querySelector(".edit-stops-container");
-
-      const title = titleInput ? titleInput.value.trim() : "Custom Route";
-      const color = colorInput ? colorInput.value : "#2563eb";
-
-      const stopRows = stopsContainer ? stopsContainer.querySelectorAll(".edit-stop-row") : [];
-      const stops = [];
-
-      stopRows.forEach((row) => {
-        const timeInput = row.querySelector(".stop-time-input");
-        const noteInput = row.querySelector(".stop-note-input");
-        const mapInput = row.querySelector(".stop-map-input");
-
-        stops.push({
-          time: timeInput ? timeInput.value.trim() : "",
-          note: noteInput ? noteInput.value.trim() : "",
-          mapUrl: mapInput ? mapInput.value.trim() : ""
-        });
-      });
-
-      result.push({
-        routeTitle: title,
-        themeColor: color,
-        stops: stops
-      });
-    });
-
-    return result;
-  };
-
-  active.satThuRoutes = extractSection("satThuRoutesContainer");
-  active.fridayRoutes = extractSection("fridayRoutesContainer");
-
-  const cleanPayload = {
-    actorStudentId: String(actorId).trim(),
-    scheduleData: {
-      regions: globalScheduleDoc.regions
-    },
-    regions: globalScheduleDoc.regions
-  };
-
-  try {
-    const res = await fetch("/api/schedule", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(cleanPayload)
-    });
-    const result = await res.json();
-    if (!res.ok) throw new Error(result.error || "Save error");
-
-    globalScheduleDoc = result.schedule;
-    isScheduleEditing = false;
-
-    const editBtn = document.getElementById("toggleScheduleEditBtn");
-    const saveBtn = document.getElementById("saveScheduleBtn");
-    if (editBtn) editBtn.textContent = "EDIT ROUTES & PINS";
-    if (saveBtn) saveBtn.style.display = "none";
-
-    if (typeof renderRegionTabs === "function") renderRegionTabs();
-    if (typeof renderScheduleUI === "function") renderScheduleUI();
-    alert("Changes saved successfully!");
-  } catch (err) {
-    alert("Save failed: " + err.message);
-  }
-};
-
-
-/* Interactive Routes, Image Preview & Stoppage Editor */
-let globalRouteDoc = null;
-let currentRouteIndex = 0;
-let isRouteEditing = false;
-
-window.openRoutesModalDirect = async function(e) {
-  if (e) { e.preventDefault(); e.stopPropagation(); }
-  const modal = document.getElementById("routesModal");
-  if (modal) {
-    modal.style.display = "flex";
-    syncRoutesStaffControls();
-    await loadRoutesData();
-    syncRoutesStaffControls();
-  }
-};
-
-function syncRoutesStaffControls() {
-  const controls = document.getElementById("routesStaffEditControls");
-  if (!controls) return;
-  localUser = JSON.parse(localStorage.getItem("transport_user") || "null");
-  const role = (localUser && localUser.role) ? String(localUser.role).toLowerCase() : "";
-  const isStaff = ["superadmin", "admin", "executive"].includes(role);
-  controls.style.display = isStaff ? "flex" : "none";
-}
-
-async function loadRoutesData() {
-  try {
-    const res = await fetch("/api/routemaps");
-    globalRouteDoc = await res.json();
-    if (!globalRouteDoc || !Array.isArray(globalRouteDoc.routes) || globalRouteDoc.routes.length === 0) {
-      globalRouteDoc = { routes: [] };
-    }
-  } catch (err) {
-    globalRouteDoc = { routes: [] };
-  }
-  renderRouteTabs();
-  renderRoutesUI();
-}
-
-function renderRouteTabs() {
-  const tabContainer = document.getElementById("routeTabsContainer");
-  if (!tabContainer || !globalRouteDoc || !globalRouteDoc.routes) return;
-
-  const isStaff = localUser && ["superadmin", "admin", "executive"].includes(String(localUser.role).toLowerCase());
-
-  tabContainer.innerHTML = globalRouteDoc.routes.map((rt, idx) => {
-    const isActive = idx === currentRouteIndex;
-    const activeStyle = isActive
-      ? "background:var(--signal); color:var(--btn-solid-color); border-color:var(--signal); font-weight:800;"
-      : "background:var(--paper); color:var(--slate); border-color:var(--line); font-weight:600;";
-
-    const removeBtn = (isRouteEditing && isStaff && globalRouteDoc.routes.length > 1)
-      ? `<span onclick="removeRouteTab(event, ${idx})" style="margin-left:7px; font-weight:800; color:#ef4444; cursor:pointer;">✕</span>`
-      : "";
-
-    return `
-      <div style="display:inline-flex; align-items:center; border:1px solid; border-radius:6px; padding:5px 10px; font-size:12px; font-family:'IBM Plex Mono', monospace; text-transform:uppercase; ${activeStyle}">
-        <span onclick="switchRouteTab(${idx})" style="cursor:pointer;">${rt.routeName}</span>
-        ${removeBtn}
-      </div>
-    `;
-  }).join("");
-}
-
-window.switchRouteTab = function(idx) {
-  currentRouteIndex = idx;
-  isRouteEditing = false;
-  const editBtn = document.getElementById("toggleRoutesEditBtn");
-  const saveBtn = document.getElementById("saveRoutesBtn");
-  if (editBtn) editBtn.textContent = "EDIT ROUTE & STOPS";
-  if (saveBtn) saveBtn.style.display = "none";
-
-  renderRouteTabs();
-  renderRoutesUI();
-};
-
-function resolveDirectImageUrl(url) {
-  if (!url || typeof url !== "string") return "";
-  let clean = url.trim();
-
-  // Handle Google Drive links
-  if (clean.includes("drive.google.com")) {
-    const fileIdMatch = clean.match(/\/d\/([a-zA-Z0-9_-]+)/) || clean.match(/id=([a-zA-Z0-9_-]+)/);
-    if (fileIdMatch && fileIdMatch[1]) {
-      return `https://drive.google.com/uc?export=view&id=${fileIdMatch[1]}`;
-    }
-  }
-
-  // Handle Dropbox links
-  if (clean.includes("dropbox.com")) {
-    return clean.replace("www.dropbox.com", "dl.dropboxusercontent.com").replace("?dl=0", "");
-  }
-
-  // Handle ImgBB links (like the https://ibb.co/C39xVTMZ link you pasted)
-  if (clean.includes("ibb.co/") && !clean.includes("i.ibb.co/")) {
-    const parts = clean.split("ibb.co/")[1].split("/")[0].split("?")[0];
-    return `https://i.ibb.co/${parts}/image.png`;
-  }
-
-  return clean;
-}
-
-
-
-function renderRoutesUI() {
-  if (!globalRouteDoc || !Array.isArray(globalRouteDoc.routes) || !globalRouteDoc.routes[currentRouteIndex]) return;
-  const active = globalRouteDoc.routes[currentRouteIndex];
-
-  document.getElementById("routeModalTitle").textContent = active.routeName || "Bus Route Details";
-
-  const imgContainer = document.getElementById("routeImageContainer");
-  if (active.imageUrl && active.imageUrl.trim()) {
-    const resolvedImg = resolveDirectImageUrl(active.imageUrl);
-
-    const rawTarget = (active.mapLink && active.mapLink.trim()) ? active.mapLink.trim() : resolvedImg;
-    const clickTarget = !rawTarget.startsWith("http://") && !rawTarget.startsWith("https://")
-      ? "https://" + rawTarget
-      : rawTarget;
-
-    imgContainer.innerHTML = `
-      <a href="${clickTarget}" target="_blank" rel="noopener noreferrer" title="Click to view interactive map" style="display:block; position:relative; text-decoration:none; background:var(--panel);">
-        <img 
-  src="${resolvedImg}" 
-  alt="Route Preview" 
-  referrerpolicy="no-referrer"
-          style="width:100%; max-height:260px; object-fit:contain; display:block; margin:0 auto; background:var(--paper);" 
-          onerror="this.style.display='none'; document.getElementById('routeImgFallbackAlert').style.display='block';" 
-        />
-        <div id="routeImgFallbackAlert" style="display:none; padding:22px; text-align:center; color:var(--alert); font-size:12px; font-weight:700;">
-          ⚠️ Image preview unavailable. Verify image link permissions.
-        </div>
-        <div style="position:absolute; bottom:8px; right:8px; background:rgba(0,0,0,0.8); color:#ffffff; font-size:11px; font-weight:700; padding:4px 9px; border-radius:4px; font-family:'Inter', sans-serif; box-shadow:0 2px 4px rgba(0,0,0,0.3);">
-          Open Map ↗
-        </div>
-      </a>
-      ${active.imageCaption ? `
-        <div style="padding:10px 14px; font-size:12.5px; font-weight:700; color:var(--text); background:var(--panel); border-top:1px solid var(--line); text-align:center; font-family:'Inter', sans-serif; line-height:1.4;">
-          ${active.imageCaption}
-        </div>
-      ` : ""}
-    `;
-    imgContainer.style.display = "block";
-  } else {
-    imgContainer.innerHTML = "";
-    imgContainer.style.display = "none";
-  }
-
-  const container = document.getElementById("routeStoppagesContainer");
-  const stops = active.stops || [];
-  if (stops.length === 0) {
-    container.innerHTML = `<p style="text-align:center; color:var(--slate); font-size:13px; margin:10px 0;">No stoppages listed for this route.</p>`;
-    return;
-  }
-
-  container.innerHTML = stops.map((s, idx) => {
-    const bg = idx % 2 === 0 ? "rgba(255, 255, 255, 0.05)" : "var(--panel)";
-    const rawMap = s.mapUrl ? s.mapUrl.trim() : "";
-    const mapHref = rawMap && !rawMap.startsWith("http://") && !rawMap.startsWith("https://") 
-      ? "https://" + rawMap 
-      : rawMap;
-
-    const pinBtn = mapHref
-      ? `<a href="${mapHref}" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%; background:rgba(239, 68, 68, 0.14); border:1px solid rgba(239, 68, 68, 0.45); color:#ef4444; margin-left:8px; text-decoration:none;">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="#ef4444" stroke="#ef4444" stroke-width="1.2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
-        </a>`
-      : "";
-
-    return `
-      <div style="background:${bg}; padding:9px 12px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); font-size:13.5px; font-weight:700; color:var(--text);">
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span style="font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--signal);">#${idx + 1}</span>
-          <span>${s.stopName}</span>
-          ${s.landmark ? `<span style="font-weight:600; color:var(--slate); font-size:12px;">(${s.landmark})</span>` : ""}
-        </div>
-        ${pinBtn}
-      </div>
-    `;
-  }).join("");
-}
-
-window.toggleRoutesEditDirect = function() {
-  isRouteEditing = !isRouteEditing;
-  const editBtn = document.getElementById("toggleRoutesEditBtn");
-  const saveBtn = document.getElementById("saveRoutesBtn");
-
-  if (editBtn) editBtn.textContent = isRouteEditing ? "CANCEL EDIT" : "EDIT ROUTE & STOPS";
-  if (saveBtn) saveBtn.style.display = isRouteEditing ? "inline-block" : "none";
-
-  renderRouteTabs();
-
-  if (isRouteEditing) {
-    renderRoutesEditMode();
-  } else {
-    renderRoutesUI();
-  }
-};
-
-function renderRoutesEditMode() {
-  const active = globalRouteDoc?.routes?.[currentRouteIndex];
-  if (!active) return;
-
-  const titleContainer = document.getElementById("routeModalTitle");
-  const imgContainer = document.getElementById("routeImageContainer");
-
-  if (titleContainer) {
-    titleContainer.innerHTML = `<input id="editRouteName" value="${active.routeName || ''}" oninput="if(globalRouteDoc.routes[currentRouteIndex]) globalRouteDoc.routes[currentRouteIndex].routeName=this.value" placeholder="Route Name" style="width:100%; text-align:center; font-weight:800; font-size:18px; padding:6px; background:var(--panel); color:var(--signal); border:1px solid var(--line); border-radius:4px;" />`;
-  }
-  
-  if (imgContainer) {
-    imgContainer.innerHTML = `
-      <div style="padding:12px; background:var(--panel); display:flex; flex-direction:column; gap:8px; text-align:left;">
-        <div>
-          <label style="display:block; font-size:11px; font-weight:700; color:var(--slate); margin-bottom:3px;">1. Screenshot / Image URL (e.g. /tongi-map.png or https://...):</label>
-          <input id="editRouteImageUrl" value="${active.imageUrl || ''}" oninput="if(globalRouteDoc.routes[currentRouteIndex]) globalRouteDoc.routes[currentRouteIndex].imageUrl=this.value" placeholder="Image URL" style="width:100%; font-size:12px; padding:6px; background:var(--paper); color:var(--text); border:1px solid var(--line); border-radius:4px;" />
-        </div>
-        <div>
-          <label style="display:block; font-size:11px; font-weight:700; color:var(--signal); margin-bottom:3px;">2. Click Destination Link (Google Maps Route URL):</label>
-          <input id="editRouteMapLink" value="${active.mapLink || ''}" oninput="if(globalRouteDoc.routes[currentRouteIndex]) globalRouteDoc.routes[currentRouteIndex].mapLink=this.value" placeholder="Google Maps route link" style="width:100%; font-size:12px; padding:6px; background:var(--paper); color:var(--text); border:1px solid var(--line); border-radius:4px;" />
-        </div>
-        <div>
-          <label style="display:block; font-size:11px; font-weight:700; color:var(--slate); margin-bottom:3px;">3. Image Caption:</label>
-          <input id="editRouteImageCaption" value="${active.imageCaption || ''}" oninput="if(globalRouteDoc.routes[currentRouteIndex]) globalRouteDoc.routes[currentRouteIndex].imageCaption=this.value" placeholder="Image Caption" style="width:100%; font-size:12px; padding:6px; background:var(--paper); color:var(--text); border:1px solid var(--line); border-radius:4px;" />
-        </div>
-      </div>
-    `;
-    imgContainer.style.display = "block";
-  }
-
-  const container = document.getElementById("routeStoppagesContainer");
-  if (!container) return;
-  if (!active.stops) active.stops = [];
-
-  let stopsHtml = active.stops.map((s, sIdx) => `
-    <div style="display:flex; flex-direction:column; gap:4px; padding:8px; background:var(--panel); border-bottom:1px solid var(--line); margin-bottom:6px; border-radius:4px;">
-      <div style="display:flex; gap:6px; align-items:center;">
-        <input value="${s.stopName || ''}" oninput="if(globalRouteDoc.routes[currentRouteIndex]?.stops[${sIdx}]) globalRouteDoc.routes[currentRouteIndex].stops[${sIdx}].stopName=this.value" placeholder="Stop Name" style="flex:1; font-weight:700; font-size:12px; padding:5px; background:var(--paper); color:var(--text); border:1px solid var(--line); border-radius:4px;" />
-        <input value="${s.landmark || ''}" oninput="if(globalRouteDoc.routes[currentRouteIndex]?.stops[${sIdx}]) globalRouteDoc.routes[currentRouteIndex].stops[${sIdx}].landmark=this.value" placeholder="Landmark / Note" style="flex:1; font-size:12px; padding:5px; background:var(--paper); color:var(--text); border:1px solid var(--line); border-radius:4px;" />
-        <button type="button" onclick="removeRouteStop(${sIdx})" style="margin:0; padding:4px 8px; background:#ef4444; color:#fff; border:none; border-radius:4px; font-size:11px; cursor:pointer;">✕</button>
-      </div>
-      <input value="${s.mapUrl || ''}" oninput="if(globalRouteDoc.routes[currentRouteIndex]?.stops[${sIdx}]) globalRouteDoc.routes[currentRouteIndex].stops[${sIdx}].mapUrl=this.value" placeholder="Google Maps Pin Link" style="font-size:11px; padding:4px; background:var(--paper); color:var(--text); border:1px dashed var(--line); border-radius:4px;" />
-    </div>
-  `).join("");
-
-  container.innerHTML = `
-    <div style="background:var(--paper); padding:10px; border-radius:8px; border:1.5px solid var(--line);">
-      <div>${stopsHtml}</div>
-      <button type="button" onclick="addRouteStop()" style="width:100%; margin-top:8px; padding:6px; background:#3b82f6; color:#fff; border:none; font-weight:700; font-size:12px; border-radius:4px; cursor:pointer;">+ Add Stoppage</button>
-    </div>
-  `;
-}
-
-window.addRouteStop = function() {
-  const active = globalRouteDoc.routes[currentRouteIndex];
-  if (!active.stops) active.stops = [];
-  active.stops.push({ stopName: "New Stop", landmark: "", mapUrl: "" });
-  renderRoutesEditMode();
-};
-
-window.removeRouteStop = function(sIdx) {
-  const active = globalRouteDoc.routes[currentRouteIndex];
-  active.stops.splice(sIdx, 1);
-  renderRoutesEditMode();
-};
-
-window.addNewRouteTabPrompt = function() {
-  const name = prompt("Enter new route title (e.g. Mirpur, Gazipur):");
-  if (!name || !name.trim()) return;
-  const cleanName = name.trim();
-  const key = cleanName.toLowerCase().replace(/[^a-z0-9]/g, "");
-
-  globalRouteDoc.routes.push({
-    routeKey: key,
-    routeName: cleanName,
-    imageUrl: "",
-    mapLink: "",
-    imageCaption: "",
-    stops: [{ stopName: "Starting Stop", landmark: "", mapUrl: "" }]
-  });
-
-  currentRouteIndex = globalRouteDoc.routes.length - 1;
-  renderRouteTabs();
-  renderRoutesEditMode();
-};
-
-window.removeRouteTab = function(e, idx) {
-  if (e) { e.preventDefault(); e.stopPropagation(); }
-  if (!confirm("Delete this entire route?")) return;
-  globalRouteDoc.routes.splice(idx, 1);
-  if (currentRouteIndex >= globalRouteDoc.routes.length) {
-    currentRouteIndex = Math.max(0, globalRouteDoc.routes.length - 1);
-  }
-  renderRouteTabs();
-  renderRoutesUI();
-};
-
-window.saveRoutesDirect = async function() {
-  try {
-    const stored = JSON.parse(localStorage.getItem("transport_user") || "null");
-    const formId = document.getElementById("profIdInput")?.value?.trim();
-    const actorId = stored?.studentId || (typeof localUser !== "undefined" && localUser?.studentId) || formId || "096";
-
-    const nameEl = document.getElementById("editRouteName");
-    const imgEl = document.getElementById("editRouteImageUrl");
-    const mapEl = document.getElementById("editRouteMapLink");
-    const capEl = document.getElementById("editRouteImageCaption");
-
-    
-    if (globalRouteDoc?.routes?.[currentRouteIndex]) {
-      if (nameEl) globalRouteDoc.routes[currentRouteIndex].routeName = nameEl.value.trim();
-      if (imgEl) globalRouteDoc.routes[currentRouteIndex].imageUrl = imgEl.value.trim();
-      if (mapEl) globalRouteDoc.routes[currentRouteIndex].mapLink = mapEl.value.trim();
-      if (capEl) globalRouteDoc.routes[currentRouteIndex].imageCaption = capEl.value.trim();
-    }
-
-    const payload = {
-      actorStudentId: String(actorId).trim(),
-      routes: globalRouteDoc.routes
-    };
-
-    const res = await fetch("/api/routemaps", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-
-    const result = await res.json();
-    if (!res.ok) throw new Error(result.error || "Save error");
-
-    globalRouteDoc = result.routeMap;
-    isRouteEditing = false;
-
-    const editBtn = document.getElementById("toggleRoutesEditBtn");
-    const saveBtn = document.getElementById("saveRoutesBtn");
-    if (editBtn) editBtn.textContent = "EDIT ROUTE & STOPS";
-    if (saveBtn) saveBtn.style.display = "none";
-
-    renderRouteTabs();
-    renderRoutesUI();
-    alert("Routes saved successfully!");
-  } catch (err) {
-    alert("Save failed: " + err.message);
-  }
-};
-
-</script>
-
-<!-- Notice Modal -->
-<div id="noticeModal" onclick="if(event.target === this) this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:99999; align-items:center; justify-content:center; backdrop-filter:blur(6px); padding:16px;">
-    <div style="background:var(--panel); border:1px solid var(--line); border-radius:12px; width:100%; max-width:580px; padding:24px; color:var(--text); max-height:85vh; display:flex; flex-direction:column; box-shadow:var(--float-shadow); box-sizing:border-box;">
-    
-    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:14px;">
-      <h3 style="margin:0; font-family:'Space Grotesk', sans-serif; font-size:17px; color:var(--signal); display:flex; align-items:center; gap:8px;">
-        <i class="ti ti-bell"></i> TRANSPORT NOTICES
-      </h3>
-     <button id="closeNoticeModal" onclick="document.getElementById('noticeModal').style.display='none'" type="button" style="background:transparent; color:var(--slate); border:none; font-size:24px; cursor:pointer; margin:0; padding:0; line-height:1;">&times;</button>
-    </div>
-
-    <!-- Admin Post Notice Form (Hidden for non-admins) -->
-    <div id="adminNoticeFormWrap" style="display:none; margin-bottom:16px; padding:12px; border:1px dashed var(--line); border-radius:8px; background:var(--paper);">
-      <h4 style="margin:0 0 8px; font-size:13px; text-transform:uppercase; color:var(--signal); font-family:'Space Grotesk', sans-serif;">Post New Notice</h4>
-      <input id="noticeTitleInput" placeholder="Notice title..." style="margin-bottom:8px;" />
-      <textarea id="noticeContentInput" placeholder="Write notice details..." rows="3" style="width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:4px; font-size:13px; font-family:inherit; background:var(--panel); color:var(--text); margin-bottom:8px; box-sizing:border-box;"></textarea>
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <label style="margin:0; font-size:11px; display:inline-flex; align-items:center; gap:4px; text-transform:none; cursor:pointer;">
-          <input type="checkbox" id="noticeImportantCheck" style="width:auto; margin:0;" /> Mark as Urgent
-        </label>
-        <button id="submitNoticeBtn" type="button" style="margin:0; padding:6px 14px; font-size:12px; background:var(--signal); color:var(--btn-solid-color); font-weight:700;">Publish</button>
-      </div>
-    </div>
-
-    <!-- Notice Feed Container -->
-    <div id="noticeListContainer" style="overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:10px; padding-right:4px;">
-     <div style="text-align:center; padding: 28px 12px; color: var(--slate);">
-  <i class="ti ti-bell-off" style="font-size: 26px; display: block; margin-bottom: 6px; opacity: 0.6;"></i>
-  <p style="margin: 0; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;">No notice</p>
-</div>
-    </div>
-
-  </div>
-</div>
-<!-- Schedule Modal -->
-<!-- Schedule Modal with Top Region Bar -->
-<div id="scheduleModal" onclick="if(event.target === this) this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:99999; align-items:center; justify-content:center; backdrop-filter:blur(6px); padding:16px;">
-  <div style="background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:14px; width:100%; max-width:620px; max-height:90vh; overflow-y:auto; box-shadow:var(--float-shadow); position:relative; padding:24px 22px 20px; font-family:'Inter', sans-serif;">
-    
-    <!-- Top Row: Region Switcher Bar & Close Button -->
-    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:18px; gap:8px;">
-      <!-- Region Selector Tabs (Tongi, Uttara, etc.) -->
-      <div id="scheduleRegionTabs" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;"></div>
-      
-      <button type="button" onclick="document.getElementById('scheduleModal').style.display='none'" style="background:transparent; border:none; font-size:24px; color:var(--slate); cursor:pointer; line-height:1; padding:2px 6px;">&times;</button>
-    </div>
-
-    <!-- Header Section -->
-    <div style="text-align:center; margin-bottom:18px;">
-      <h2 id="schCommunityTitle" style="margin:0; font-family:'Space Grotesk', serif; font-size:24px; font-weight:800; color:var(--signal); letter-spacing:-0.02em;">Tongi Transport Community</h2>
-      <div id="schSemesterTitle" style="font-size:14.5px; font-weight:700; color:var(--text); opacity:0.9; margin-top:4px;">Transport Schedule for Fall 2026</div>
-    </div>
-
-    <!-- Saturday - Thursday Heading -->
-    <div style="text-align:center; margin:16px 0 10px;">
-      <span style="background:#fde047; color:#0f172a; font-weight:800; font-size:13.5px; padding:3px 18px; border-radius:4px; display:inline-block; letter-spacing:0.02em;">Saturday - Thursday</span>
-    </div>
-    <div id="satThuRoutesContainer"></div>
-
-    <!-- Friday Schedule Heading -->
-    <div style="text-align:center; margin:20px 0 10px;">
-      <span style="background:#fde047; color:#0f172a; font-weight:800; font-size:13.5px; padding:3px 18px; border-radius:4px; display:inline-block; letter-spacing:0.02em;">Friday Schedule</span>
-    </div>
-    <div id="fridayRoutesContainer"></div>
-
-    <!-- Footer Notice Note -->
-    <div style="font-size:12px; line-height:1.5; color:var(--text); background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:10px 12px; margin-top:14px;">
-      <strong>NB:</strong> <span id="schNoticeNote">University buses are strictly prohibited without a transport card, and all students must wear their ID cards while traveling or getting on the bus.</span>
-    </div>
-
-    <!-- Staff Controls Bar -->
-    <div id="schStaffEditControls" style="display:none; margin-top:16px; padding-top:14px; border-top:1px dashed var(--line); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <button type="button" onclick="addNewRegionPrompt()" style="background:transparent; border:1px dashed var(--signal); color:var(--signal); font-size:11.5px; padding:6px 12px; border-radius:5px; font-weight:700; cursor:pointer;">+ Add New Region Tab</button>
-      <div>
-        <button type="button" id="toggleScheduleEditBtn" onclick="toggleScheduleEditDirect()" style="background:var(--ink); color:#ffffff; border:1px solid var(--line); font-size:12px; padding:7px 15px; border-radius:5px; font-weight:700; cursor:pointer;">EDIT ROUTES & PINS</button>
-        <button type="button" id="saveScheduleBtn" onclick="saveScheduleDirect()" style="display:none; background:var(--signal); color:var(--btn-solid-color); border:none; font-size:12px; padding:7px 16px; border-radius:5px; font-weight:700; cursor:pointer; margin-left:6px;">Save All Changes</button>
-      </div>
-    </div>
-
+    <div class="modal-body"><div id="noticeListContainer"></div></div>
   </div>
 </div>
 
-
-<!-- Bus Routes & Map Preview Modal -->
-<div id="routesModal" onclick="if(event.target === this) this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:99999; align-items:center; justify-content:center; backdrop-filter:blur(6px); padding:16px;">
-  <div style="background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:14px; width:100%; max-width:640px; max-height:90vh; overflow-y:auto; box-shadow:var(--float-shadow); position:relative; padding:24px 22px 20px; font-family:'Inter', sans-serif;">
-    
-    <!-- Top Row: Route Switcher Bar & Close Button -->
-    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:18px; gap:8px;">
-      <div id="routeTabsContainer" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;"></div>
-      <button type="button" onclick="document.getElementById('routesModal').style.display='none'" style="background:transparent; border:none; font-size:24px; color:var(--slate); cursor:pointer; line-height:1; padding:2px 6px;">&times;</button>
+<!-- ============ Schedule ============ -->
+<div class="modal" id="scheduleModal" role="dialog" aria-modal="true" aria-labelledby="schCommunityTitle" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div id="scheduleRegionTabs" class="chip-tabs"></div>
+      <button type="button" class="modal-close" data-action="close-modal" aria-label="Close">&times;</button>
     </div>
-
-    <!-- Header / Image Preview Section -->
-    <div style="text-align:center; margin-bottom:18px;">
-      <h2 id="routeModalTitle" style="margin:0; font-family:'Space Grotesk', serif; font-size:24px; font-weight:800; color:var(--signal);">Bus Route Details</h2>
-     <div id="routeImageContainer" style="margin-top:14px; border-radius:10px; overflow:hidden; border:1px solid var(--line); background:var(--paper);"></div>
-     </div>
-
-    <!-- Stoppages Section Heading -->
-    <div style="text-align:center; margin:16px 0 10px;">
-      <span style="background:#fde047; color:#0f172a; font-weight:800; font-size:13.5px; padding:3px 18px; border-radius:4px; display:inline-block;">Stoppages & Landmarks</span>
-    </div>
-    <div id="routeStoppagesContainer"></div>
-
-    <!-- Staff Controls Bar -->
-    <div id="routesStaffEditControls" style="display:none; margin-top:16px; padding-top:14px; border-top:1px dashed var(--line); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <button type="button" onclick="addNewRouteTabPrompt()" style="background:transparent; border:1px dashed var(--signal); color:var(--signal); font-size:11.5px; padding:6px 12px; border-radius:5px; font-weight:700; cursor:pointer;">+ Add New Route Tab</button>
-      <div>
-        <button type="button" id="toggleRoutesEditBtn" onclick="toggleRoutesEditDirect()" style="background:var(--ink); color:#ffffff; border:1px solid var(--line); font-size:12px; padding:7px 15px; border-radius:5px; font-weight:700; cursor:pointer;">EDIT ROUTE & STOPS</button>
-        <button type="button" id="saveRoutesBtn" onclick="saveRoutesDirect()" style="display:none; background:var(--signal); color:var(--btn-solid-color); border:none; font-size:12px; padding:7px 16px; border-radius:5px; font-weight:700; cursor:pointer; margin-left:6px;">Save All Changes</button>
+    <div class="modal-body">
+      <div id="scheduleOtherTabs" class="chip-tabs other-tabs" role="group" aria-label="Other routes" hidden></div>
+      <div class="modal-hero">
+        <h2 id="schCommunityTitle">Transport Schedule</h2>
+        <div class="sub" id="schSemesterTitle"></div>
       </div>
+      <div class="day-pill"><span>Saturday &ndash; Thursday</span></div>
+      <div id="satThuRoutesContainer"></div>
+      <div class="day-pill"><span>Friday Schedule</span></div>
+      <div id="fridayRoutesContainer"></div>
+      <div class="nb-box"><strong>NB:</strong> <span id="schNoticeNote"></span></div>
     </div>
-
   </div>
 </div>
+
+<!-- ============ Routes ============ -->
+<div class="modal" id="routesModal" role="dialog" aria-modal="true" aria-labelledby="routeModalTitle" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div id="routeTabsContainer" class="chip-tabs"></div>
+      <button type="button" class="modal-close" data-action="close-modal" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div id="routeOtherTabs" class="chip-tabs other-tabs" role="group" aria-label="Other routes" hidden></div>
+      <div class="modal-hero">
+        <h2 id="routeModalTitle">Bus Route Details</h2>
+        <div id="routeImageContainer" class="route-img-wrap" hidden></div>
+      </div>
+      <div class="day-pill"><span>Stoppages &amp; Landmarks</span></div>
+      <div id="routeStoppagesContainer"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Rules & Guidelines ============ -->
+<div class="modal" id="rulesModal" role="dialog" aria-modal="true" aria-labelledby="rulesModalTitle" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 class="modal-title"><i class="ti ti-shield-check"></i> <span id="rulesModalTitle">Rules &amp; Guidelines</span></h2>
+      <button type="button" class="modal-close" data-action="close-modal" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-sub" id="rulesSubtitle"></p>
+      <div id="rulesBody"></div>
+      <div id="rulesUpdated" class="updated-note"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Community groups ============ -->
+<div class="modal" id="groupsModal" role="dialog" aria-modal="true" aria-labelledby="groupsTitle" hidden>
+  <div class="modal-card narrow">
+    <div class="modal-head">
+      <h2 class="modal-title" id="groupsTitle"><i class="ti ti-users-group"></i> Join our groups</h2>
+      <button type="button" class="modal-close" data-action="close-modal" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-sub">Messenger groups run by the transport committee. Tap Join to open Messenger.</p>
+      <div id="groupsList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Anonymous complaint box ============ -->
+<div class="modal" id="complainModal" role="dialog" aria-modal="true" aria-labelledby="complainTitle" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 class="modal-title" id="complainTitle"><i class="ti ti-message-report"></i> Complaint box</h2>
+      <button type="button" class="modal-close" data-action="close-modal" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-sub">Completely anonymous. We never store your name, ID or IP address with a complaint.</p>
+      <form id="complainForm" novalidate>
+        <div class="field">
+          <label for="complainCategory">What is it about?</label>
+          <select id="complainCategory">
+            <option value="bus">Bus condition</option>
+            <option value="driver">Driver / staff behaviour</option>
+            <option value="schedule">Schedule / timing</option>
+            <option value="route">Route / stoppage</option>
+            <option value="other" selected>Something else</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="complainMessage">Describe the problem</label>
+          <textarea id="complainMessage" rows="5" maxlength="2000" placeholder="Which bus, which day, what happened..."></textarea>
+          <div class="char-count"><span id="complainCount">0</span>/2000</div>
+        </div>
+        <input class="hp-field" type="text" name="website" id="complainWebsite" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <button type="submit" class="btn btn-primary">Send anonymously</button>
+        <div id="complainStatus" class="form-status" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Committee ============ -->
+<div class="modal" id="committeeModal" role="dialog" aria-modal="true" aria-labelledby="committeeTitle" hidden>
+  <div class="modal-card wide">
+    <div class="modal-head">
+      <h2 class="modal-title" id="committeeTitle"><i class="ti ti-users"></i> Committee members</h2>
+      <button type="button" class="modal-close" data-action="close-modal" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body"><div id="committeeList"></div></div>
+  </div>
+</div>
+
+<!-- ============ Help chat ============ -->
+<aside class="chat" id="chat" aria-label="Help chat">
+  <section class="chat-panel" id="chatPanel" aria-label="Help chat" hidden>
+    <div class="chat-head">
+      <span class="chat-avatar" aria-hidden="true"><i class="ti ti-bus"></i></span>
+      <div class="chat-title"><strong>Transport Desk helper</strong><span>Instant answers, no sign-in</span></div>
+      <button type="button" class="chat-close" id="chatClose" aria-label="Close chat">&times;</button>
+    </div>
+    <div class="chat-log" id="chatLog" role="log" aria-live="polite"></div>
+    <form class="chat-form" id="chatForm" autocomplete="off">
+      <input type="text" id="chatInput" maxlength="500" placeholder="Type your question..." aria-label="Your question" />
+      <button type="submit" class="chat-send" aria-label="Send"><i class="ti ti-send"></i></button>
+    </form>
+  </section>
+  <button type="button" class="chat-launcher" id="chatLauncher" aria-label="Open help chat" aria-expanded="false" aria-controls="chatPanel">
+    <i class="ti ti-message-circle"></i><i class="ti ti-x"></i>
+  </button>
+</aside>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script type="module" src="/js/main.js"></script>
 </body>
 </html>

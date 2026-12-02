@@ -1,0 +1,138 @@
+/* Visual polish for the inner pages (routine form, dashboard) and small touches on the home page.
+   Same theme variables as everything else, so light and dark both work. Loaded last. */
+
+/* ---------- page transitions ---------- */
+.page.active { animation: pageIn .35s ease both; }
+@keyframes pageIn { from { opacity: 0; } to { opacity: 1; } } /* opacity only: a transform here would trap the fixed bottom bar inside the page */
+
+/* ---------- page header band ---------- */
+.topband {
+  position: relative; overflow: hidden; margin-bottom: 30px; padding: 44px 20px 40px;
+  background:
+    radial-gradient(circle at 12% 120%, rgba(255, 255, 255, .16) 0, transparent 45%),
+    radial-gradient(circle at 92% -20%, var(--signal) 0, transparent 38%),
+    var(--navy);
+}
+.topband::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5; background-image: radial-gradient(rgba(255, 255, 255, .22) 1.2px, transparent 1.2px); background-size: 22px 22px; -webkit-mask-image: linear-gradient(90deg, transparent 30%, #000 100%); mask-image: linear-gradient(90deg, transparent 30%, #000 100%); }
+.topband-inner { position: relative; max-width: 800px; padding: 0 20px; }
+.topband h1 { font-size: clamp(28px, 4.2vw, 40px); font-weight: 700; letter-spacing: -.02em; margin-bottom: 8px; }
+.topband .subtitle { font-size: 15px; max-width: 560px; color: rgba(255, 255, 255, .78); }
+.container { max-width: 800px; }
+
+/* ---------- cards ---------- */
+.card { border-radius: 18px; padding: 26px 28px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 12px 30px -16px rgba(22, 35, 29, .18); transition: box-shadow .25s ease, transform .25s ease; }
+.card:hover { box-shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 18px 38px -16px rgba(22, 35, 29, .26); }
+.card :is(h2, h3) { display: flex; align-items: center; gap: 10px; border-bottom: none; padding-bottom: 6px; font-size: 14px; letter-spacing: .08em; color: var(--text); }
+.card :is(h2, h3)::before { content: ""; width: 5px; height: 18px; border-radius: 4px; background: var(--signal); }
+.card .card-note { margin: 4px 0 16px; line-height: 1.5; }
+
+/* ---------- form fields ---------- */
+label { margin: 18px 0 6px; font-size: 11.5px; letter-spacing: .06em; }
+input, select { padding: 12px 14px; border-radius: 12px; font-size: 15px; background-color: var(--panel); transition: border-color .15s ease, box-shadow .15s ease; }
+input:hover, select:hover { border-color: var(--slate); }
+input:focus, select:focus { border-color: var(--signal); box-shadow: 0 0 0 4px var(--signal-dim); }
+input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--signal); }
+
+/* ---------- routine form ---------- */
+.card-actions { margin: 6px 0 12px; }
+.day-row { grid-template-columns: 104px 1fr 1fr auto; gap: 12px; margin-bottom: 0; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.day-row:last-of-type { border-bottom: none; }
+.day-row label:first-child { font-size: 14px; }
+.day-row select { padding: 10px 12px; }
+.skip-label { padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; transition: background .15s, border-color .15s; }
+.skip-label:hover { border-color: var(--signal); background: var(--signal-dim); }
+#submitBtn { display: block; width: 100%; margin-top: 22px; padding: 16px 22px; border-radius: 14px; font-size: 14px; letter-spacing: .06em; background: var(--signal); color: var(--btn-solid-color); box-shadow: var(--btn-solid-shadow); transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
+#submitBtn:hover { background: var(--btn-solid-hover); transform: translateY(-2px); box-shadow: var(--btn-solid-hover-shadow); }
+#submitBtn:active { transform: translateY(0); }
+#submitBtn:disabled { opacity: .65; cursor: wait; transform: none; }
+#status { text-align: center; }
+
+/* ---------- dashboard ---------- */
+.tabs { gap: 6px; padding: 5px; margin-bottom: 20px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; box-shadow: var(--pill-shadow); }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: 1 0 auto; top: 0; padding: 10px 16px; border: none; border-radius: 999px; background: transparent; font-size: 12.5px; transition: background .15s ease, color .15s ease; }
+.tab:hover { background: var(--signal-dim); color: var(--text); }
+.tab.active { background: var(--signal); color: var(--btn-solid-color); box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .3); }
+.filter-row { padding: 12px 16px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.filter-row select { padding: 9px 12px; border-radius: 10px; }
+.board-meta { margin: 0 2px 16px; }
+
+table.board thead th { padding: 10px 8px; border-bottom: 2px solid var(--line); }
+table.board tbody tr { transition: background .15s ease; }
+table.board tbody tr:hover td { background: var(--paper); }
+table.board tbody td { padding: 14px 8px; }
+table.board tbody td:first-child { border-radius: 12px 0 0 12px; }
+table.board tbody td:last-child { border-radius: 0 12px 12px 0; }
+.route-badge { padding: 5px 11px; border-radius: 8px; font-size: 12.5px; }
+.board-time { font-weight: 600; }
+.board-count { text-align: right; }
+
+/* ---------- home page touches ---------- */
+.hero-visual .float-card-1 { animation: floaty 5s ease-in-out infinite; }
+.hero-visual .float-card-2 { animation: floaty 6s ease-in-out -2s infinite; }
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.btn-solid, .btn-ghost { transition: transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease; }
+.btn-solid:hover, .btn-ghost:hover { transform: translateY(-2px); }
+.stat-pill { box-shadow: var(--pill-shadow); }
+.ticker-band { box-shadow: 0 -10px 30px -18px rgba(0, 0, 0, .25) inset; }
+
+@media (max-width: 600px) {
+  .topband { padding: 32px 18px 30px; }
+  .card { padding: 20px 18px; border-radius: 16px; }
+  .day-row { grid-template-columns: 1fr; }
+  .tab { padding: 9px 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page.active, .hero-visual .float-card-1, .hero-visual .float-card-2 { animation: none; }
+  .card, .tab, #submitBtn { transition: none; }
+}
+
+/* dark theme: a softer glow so the yellow stays an accent, not a block */
+[data-theme="dark"] .topband { background: radial-gradient(circle at 92% -30%, rgba(245, 228, 0, .32) 0, transparent 40%), radial-gradient(circle at 10% 130%, rgba(255, 255, 255, .06) 0, transparent 45%), var(--navy); }
+
+/* route labels (G1, C1, ...): plain and neutral, no green fill or border */
+.route-badge, table.board tbody tr .route-badge { background: var(--paper); color: var(--text); border: 1px solid var(--line); }
+
+/* ---------- accessibility: readable green text, grey table heads ---------- */
+.hero-logo span, .modal-title, .stop-num, .hero-count { color: var(--signal-text); }
+table.board thead th { color: var(--slate); }
+[data-theme="dark"] table.board thead th { color: #a3a3a3; }
+#main:focus { outline: none; }
+.committee-section { color: var(--signal-text); }
+.notice-card .notice-when { color: #4B5650; }
+[data-theme="dark"] .notice-card .notice-when { color: var(--slate); }
+.notice-card .notice-foot span { color: #4B5650; }
+[data-theme="dark"] .notice-card .notice-foot span { color: var(--slate); }
+
+/* ---------- phones: the home hero runs edge to edge (the page keeps 14px side padding for the other pages, which boxed the hero in) ---------- */
+@media (max-width: 768px) {
+  #page-home .hero-body-wrap { margin-left: -14px !important; margin-right: -14px !important; }
+}
+
+/* ---------- Bangla mode: Bangla-capable fonts, no letter-spacing (it breaks conjunct letters) ---------- */
+html.lang-bn body, html.lang-bn button, html.lang-bn input, html.lang-bn select, html.lang-bn textarea { font-family: "Inter", "Noto Sans Bengali", "Hind Siliguri", "Nirmala UI", "Shonar Bangla", "Vrinda", sans-serif; }
+html.lang-bn *, html.lang-bn *::before, html.lang-bn *::after { letter-spacing: normal !important; }
+.lang-toggle { cursor: pointer; font-weight: 700; }
+.preview-switch .lang-toggle { margin: 0 8px 0 0 !important; } /* Profile alone pushes the group to the right edge */
+/* small windows and big phones (481-680px): the bar needs ~620px, so tighten it until the 480px rules take over */
+@media (min-width: 481px) and (max-width: 680px) {
+  .preview-switch > button[data-page] { padding: 14px 11px; font-size: 11px; letter-spacing: .04em; }
+  .preview-switch .nav-profile-btn span { display: none; }
+  .preview-switch .nav-profile-btn { padding: 8px 10px !important; margin: 0 6px 0 auto !important; }
+  .preview-switch .lang-toggle { margin: 0 6px 0 0 !important; }
+}
+/* Bangla labels are wider: keep Home / Routine / Dashboard / Profile / language / theme all on screen on small phones */
+@media (max-width: 480px) {
+  html.lang-bn .preview-switch > button[data-page] { padding: 14px 4px; font-size: 9.5px; }
+  .preview-switch .lang-toggle { padding: 8px 6px !important; font-size: 9px; margin: 0 4px 0 0 !important; }
+  .preview-switch .nav-profile-btn:not(.lang-toggle) { margin: 0 4px 0 auto !important; padding: 8px 7px !important; }
+}
+@media (max-width: 370px) {
+  .preview-switch .theme-toggle-slider { zoom: .8; }
+  .preview-switch > button[data-page] { padding: 14px 4px; font-size: 9px; }
+  html.lang-bn .preview-switch > button[data-page] { padding: 14px 3px; font-size: 9px; }
+}
+html.lang-bn .hero-title { line-height: 1.32; font-weight: 700; font-size: clamp(34px, 5.4vw, 60px); }
+html.lang-bn .hero-bottom-word { line-height: 1.25; font-size: clamp(54px, 13vw, 150px); }
+html.lang-bn h1, html.lang-bn h2, html.lang-bn h3, html.lang-bn .modal-title { line-height: 1.35; }
+html.lang-bn .hero-copy, html.lang-bn p, html.lang-bn li { line-height: 1.7; }

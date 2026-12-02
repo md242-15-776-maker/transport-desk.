@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#0E1F17" />
+<title>Transport Desk · Committee</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/spacegrotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/shared/fonts.css">
+<link rel="stylesheet" href="admin.css">
+<script src="theme.js"></script>
+</head>
+<body>
+
+<!-- ============ Sign in ============ -->
+<main id="login" class="login-wrap" hidden>
+  <form id="loginForm" class="login-card" autocomplete="on" novalidate>
+    <h1 class="brand big">TRANSPORT<span>DESK</span></h1>
+    <p class="login-tag">Committee console</p>
+    <label for="loginId">Student ID</label>
+    <input id="loginId" autocomplete="username" maxlength="24" placeholder="Your committee ID" required />
+    <label for="loginPw">Password</label>
+    <div class="pw">
+      <input id="loginPw" type="password" autocomplete="current-password" maxlength="128" placeholder="Committee password" required />
+      <button type="button" class="pw-btn" data-hold-pw="loginPw" aria-label="Hold to show password" title="Hold to show password">
+        <svg class="eye eye-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg class="eye eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 19C5.6 19 2 12 2 12a18 18 0 0 1 4.1-5.1M9.9 5.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+      </button>
+    </div>
+    <button type="submit" class="btn primary block" id="loginBtn">Sign in</button>
+    <p id="loginMsg" class="msg" role="alert"></p>
+    <p class="fine">Executives, Admins and the Superadmin only. Five wrong passwords lock the account for 15 minutes.</p>
+  </form>
+</main>
+
+<!-- ============ Console ============ -->
+<div id="app" class="shell" hidden>
+  <header class="topbar">
+    <button type="button" class="burger" data-action="toggle-nav" aria-label="Menu">&#9776;</button>
+    <h1 class="sr-only">Transport Desk committee console</h1>
+    <div class="brand" aria-hidden="true">TRANSPORT<span>DESK</span><em>COMMITTEE</em></div>
+    <div class="top-right">
+      <span class="who"><strong id="whoName"></strong><span class="pill" id="whoRole"></span></span>
+      <label class="theme" title="Dark / light"><input type="checkbox" id="themeToggle" /><span>&#9788; / &#9790;</span></label>
+      <button type="button" class="btn quiet sm" data-action="signout">Sign out</button>
+    </div>
+  </header>
+
+  <nav class="side" id="side" aria-label="Sections">
+    <button type="button" data-view="overview" class="on">Overview</button>
+    <button type="button" data-view="notices">Notices</button>
+    <button type="button" data-view="schedule">Bus schedule</button>
+    <button type="button" data-view="routes">Routes &amp; maps</button>
+    <button type="button" data-view="rules">Rules</button>
+    <button type="button" data-view="knowledge">AI knowledge</button>
+    <button type="button" data-view="groups">Groups</button>
+    <button type="button" data-view="complaints">Complaints <b class="count" id="complaintCount" hidden></b></button>
+    <button type="button" data-view="questions">Student questions <b class="count" id="questionCount" hidden></b></button>
+    <button type="button" data-view="team" id="navTeam">Committee team</button>
+    <button type="button" data-view="account">My account</button>
+  </nav>
+
+  <main class="content" id="content">
+    <section id="view-overview" class="view" hidden></section>
+    <section id="view-notices" class="view" hidden></section>
+    <section id="view-schedule" class="view" hidden></section>
+    <section id="view-routes" class="view" hidden></section>
+    <section id="view-rules" class="view" hidden></section>
+    <section id="view-knowledge" class="view" hidden></section>
+    <section id="view-groups" class="view" hidden></section>
+    <section id="view-complaints" class="view" hidden></section>
+    <section id="view-questions" class="view" hidden></section>
+    <section id="view-team" class="view" hidden></section>
+    <section id="view-account" class="view" hidden></section>
+  </main>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

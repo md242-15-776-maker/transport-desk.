@@ -1,2 +1,8 @@
 node_modules
 .env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.claude/settings.local.json
+scripts/committee-roster.json

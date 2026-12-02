@@ -1,0 +1,8 @@
+{
+  "adminPasswordHint": "Copy this file to committee-roster.json (git-ignored: it holds real names and phone numbers) and fill it in. role is 'admin' or 'executive'. title is the committee title shown on the student site.",
+  "people": [
+    { "id": "000-00-001", "name": "Example Advisor", "role": "admin", "title": "Advisor", "whatsapp": "01700000000" },
+    { "id": "000-00-002", "name": "Example Member", "role": "executive", "title": "Admin Panel", "whatsapp": "" },
+    { "id": "000-00-003", "name": "Example Executive", "role": "executive", "title": "", "whatsapp": "" }
+  ]
+}
