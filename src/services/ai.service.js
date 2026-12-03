@@ -78,7 +78,7 @@ async function facts() {
  */
 const PEOPLE_QUESTIONS = [
   [/(^|[^a-z])(g\.?\s?s\.?|general\s*secretary)([^a-z]|$)|জিএস|জেনারেল সেক্রেটারি/i, "gs"],
-  [/president|prosident|presidant|সভাপতি|প্রেসিডেন্ট/i, "president"],
+  [/pres[ie]d[ae]n|prosident|prezident|prez(?![a-z])|সভাপতি|প্রেসিডেন্ট/i, "president"],
   [/advis[eo]r|উপদেষ্টা|এডভাইজার/i, "advisor"],
 ];
 const normTitle = (t) => String(t || "").toLowerCase().replace(/[^a-z]/g, "");
