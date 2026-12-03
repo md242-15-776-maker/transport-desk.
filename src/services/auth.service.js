@@ -13,6 +13,7 @@ const Groups = require("../models/Groups");
 const Knowledge = require("../models/Knowledge");
 const Question = require("../models/Question");
 const { hashPassword, verifyPassword, dummyHash, passwordProblem, signToken } = require("../lib/crypto");
+const factsVersion = require("../lib/factsVersion");
 
 const { maxFailedLogins: MAX_FAILED, lockMs: LOCK_MS } = config.auth;
 const isStaff = (user) => STAFF_ROLES.includes(user.role);
@@ -144,6 +145,7 @@ async function appointStaff(actor, { targetStudentId, targetName, targetRole, in
   target.lockUntil = null;
   target.tokenVersion = (target.tokenVersion || 0) + 1;
   await target.save();
+  factsVersion.bump(); // the AI helper answers "who is the G.S" from the committee list
   return { message: `${target.name} is now ${targetRole}.`, user: publicUser(target) };
 }
 
@@ -176,6 +178,7 @@ async function removeStaff(actor, targetStudentId) {
   target.designation = target.whatsapp = target.instagram = target.facebook = target.photo = "";
   target.tokenVersion = (target.tokenVersion || 0) + 1;
   await target.save();
+  factsVersion.bump();
   return leaving ? "You left the committee." : `${name} was removed from the committee.`;
 }
 
@@ -232,6 +235,7 @@ async function updateProfile(actor, body = {}) {
   }
   Object.assign(target, links);
   await target.save();
+  factsVersion.bump();
   return { message: "Profile saved.", user: listItem(target) };
 }
 

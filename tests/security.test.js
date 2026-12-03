@@ -1531,6 +1531,40 @@ test("AI KNOWLEDGE: staff only, cleaned on save, never on the student site, and 
   }
 });
 
+test("AI PEOPLE: 'who is the G.S' is answered with the committee name, even if the model misses it, and nothing private is sent", async () => {
+  const ai = require("../src/services/ai.service");
+  const realFetch = global.fetch;
+  const sent = [];
+  global.fetch = async (url, opts) => {
+    if (!/^https:\/\/(api\.deepseek\.com|api\.groq\.com|generativelanguage\.googleapis\.com)\//.test(String(url))) return realFetch(url, opts);
+    sent.push(JSON.parse(opts.body));
+    return Response.json({ choices: [{ message: { content: "please check the Committee members panel" } }] }); // a model that ignores the list
+  };
+  try {
+    await call("/api/auth/assign-role", { method: "POST", token: superToken, body: { targetStudentId: "gs-person-1", targetName: "Gee Ess Person", targetRole: "executive" } });
+    await call("/api/auth/profile", { method: "PATCH", token: superToken, body: { targetStudentId: "gs-person-1", designation: "G.S" } });
+    process.env.AI_API_KEY = "sk-people-test-key-1234567890";
+    ai._reset();
+    const r = await call("/api/ask", { method: "POST", body: { question: "gs ke?" } });
+    assert.equal(r.status, 200);
+    assert.match(r.json.answer, /Gee Ess Person/, "the name is given even when the model dodged");
+    assert.match(sent[0].messages[0].content, /G\.S: Gee Ess Person/, "the committee list reaches the model as title: name");
+    assert.ok(!/gs-person-1/.test(sent[0].messages[0].content), "no Student ID is ever sent to the model");
+    const other = await call("/api/ask", { method: "POST", body: { question: "bus er time koto?" } });
+    assert.ok(!/Gee Ess Person/.test(other.json.answer), "other questions are not touched");
+    // after the title changes, the very next answer uses it (no stale cache)
+    await call("/api/auth/profile", { method: "PATCH", token: superToken, body: { targetStudentId: "gs-person-1", designation: "Treasurer" } });
+    sent.length = 0;
+    await call("/api/ask", { method: "POST", body: { question: "who is the treasurer" } });
+    assert.match(sent[0].messages[0].content, /Treasurer: Gee Ess Person/);
+    assert.ok(!/G\.S: Gee Ess Person/.test(sent[0].messages[0].content));
+  } finally {
+    global.fetch = realFetch;
+    delete process.env.AI_API_KEY;
+    ai._reset();
+  }
+});
+
 test("login throttle: floods are rate-limited per IP", async () => {
   let limited = false;
   for (let i = 0; i < 450 && !limited; i++) {
