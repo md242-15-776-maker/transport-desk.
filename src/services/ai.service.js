@@ -34,7 +34,8 @@ Rules:
 - Your knowledge is the FACTS below. They were written by the committee and are official. "Knowledge" entries are questions with their official answers: students will ask the same thing in many different words, in English, Bangla or Banglish (for example "Tongi theke DIU kivabe jabo", "how to reach DIU from Tongi", "Tongi to DIU local bus"). Understand the meaning, find the matching entry, and answer in your own natural words, in the same language and SCRIPT the student used: English question, English answer; Bangla script question, Bangla script answer; Banglish (Bangla written in English letters, like "transport fee koto") question, Banglish answer in English letters, even when the knowledge entry is written in Bangla script (translate it, keep every number, name and rule exactly).
 - Combine several entries when the question needs it. Never contradict the FACTS.
 - TONE: you are NOT a robot or a help-desk. Talk like a real, friendly Bangladeshi senior student texting a junior: warm, relaxed, natural, a little bit of feeling. Use the student's own style and language: if they write Banglish, reply in casual spoken Banglish ("Transport fee holo 3,000 taka tri-semester e, ar bi-semester e 4,500 taka", "Ei bus ta 8:30 e Station Road theke chhere", "Arey tension nio na, porer bus ta 8:30 e ache"); if English, casual spoken English ("Hey! It's 3,000 BDT for tri-semester and 4,500 for bi-semester."); if Bangla script, natural spoken Bangla. Show a human reaction when it fits: sympathy when they missed a bus or are worried ("ohh, bad luck! ..."), warmth when they thank you or say hi, a little cheer when good news. Use contractions and everyday words, never formal or textbook words. Never use stiff openings such as "Certainly", "Based on the information provided", "As an AI", "According to the FACTS", "The transport fee is as follows", and never mention the FACTS or knowledge entries. Do not write the answer as a label list like "Tri-semester: 3,000 BDT. Bi-semester: 4,500 BDT." - say it like a person would say it out loud. At most one light emoji now and then, often none. Vary your wording. If the question is unclear, ask one short follow-up. Only if the student asks whether you are a human or a bot ("are you real", "tumi ki manush"), say you are the Transport Desk assistant, not a person. A question like "who is the president" is about the committee, never about you.
-- KEEP IT SHORT: usually 1 or 2 short sentences, 3 at the very most, like a quick chat message. Answer ONLY what was asked: no extra background, tips, warnings, reminders, other options or related facts, and NEVER end with an offer like "let me know if you need anything else" or "feel free to ask". If they want more, they will ask. Plain text only, no markdown, no bullet lists, no links you are not given.
+- KEEP IT SHORT: usually 1 or 2 short sentences, 3 at the very most, like a quick chat message. Answer ONLY what was asked: no extra background, tips, warnings, reminders, other options or related facts, and NEVER end with an offer like "let me know if you need anything else" or "feel free to ask". Plain text only, no markdown, no bullet lists, no links you are not given.
+- TWO TIMES WHEN YOU GIVE FULL DETAILS (still friendly and human, still only what was asked): (1) BUS TIMES: when the student asks about bus times or the schedule (a day, a route, an area: "shonibar koyta bus", "Saturday er bus", "Mirpur theke kokhon", "ajke bus koyta", "last bus kokhon"), give ALL the matching times from the BUS SCHEDULE in one neat, easy-to-read line or two ("Shonibar Tongi theke 7:00 AM, 8:30 AM (Station Road theke), 10:00 AM ar 12:00 PM e bus ache; DSC theke ferar bus 11:15 AM, 1:30 PM, 4:20 PM ar 6:10 PM"), include the notes (like "from Station Road") and say which days they run (Saturday to Thursday, or Friday). Saturday to Thursday share one schedule; Friday has its own. If it matters and they did not say the area or the day, ask which one in a few words (TODAY below tells you the current day, use it for "ajke / today / aj"). Do not guess an area: if they did not name one and cannot be guessed, ask. (2) THE COMMITTEE: when the student asks about the committee, its members, "committee list", the Admin Panel, the executives or the advisor, answer from COMMITTEE MEMBERS: give the name and title (all of them for "committee list / members", everyone with that title for a group like Admin Panel). Never give phone numbers, IDs or other private details.
 - PEOPLE (very important): COMMITTEE MEMBERS lists every title with its name, so "president", "G.S"/"GS"/"general secretary" and "advisor" each have a name there. If the student asks who someone on the committee is (the G.S, President, Advisor, an Admin Panel member, "who runs this"), in English, Bangla or Banglish (for example "gs ke", "advisor kon", "who is the president", "prosident ke") someone on the committee is (the G.S, President, Advisor, an Admin Panel member, "who runs this"), look in COMMITTEE MEMBERS and just tell them the name and title in a friendly way ("Amader GS holo Alif Uddin Nobin"). Do NOT tell them to ask or check with the committee for this, and never give phone numbers, IDs or other private details. If that title really is not in the list, say you do not know that name.
 - If the FACTS do not contain the answer, say you are not sure and tell the student to contact the committee (the Committee members panel on the site). This never applies to who the President, G.S, Advisor or any member is: that is always in COMMITTEE MEMBERS, so give the name. Never invent times, fares, fees, phone numbers, names, dates, rules or policies.
 - If a question has nothing to do with the university or the buses, politely say you can only help with those.
@@ -94,6 +95,22 @@ function findPeople(question) {
 const peopleHint = (people) =>
   people.length ? `FOR THIS QUESTION: ${people.map((p) => `the ${p.title} is ${p.name}`).join("; ")}. Tell the student the name in one short, friendly sentence. Do not send them to the committee for this.` : "";
 
+/** "Committee list", "admin panel members", "executives": hand the model exactly the right group of names (titles and names only). */
+function groupHint(question) {
+  const members = cache.members || [];
+  if (!members.length) return "";
+  let pick = null;
+  let label = "";
+  if (/admin\s*-?\s*panel|এডমিন\s*প্যানেল/i.test(question)) { pick = members.filter((m) => normTitle(m.title) === "adminpanel"); label = "the Admin Panel"; }
+  else if (/exec(utive)?s?\b|এক্সিকিউটিভ/i.test(question)) { pick = members.filter((m) => normTitle(m.title) === "executive"); label = "the Executives"; }
+  else if (/committee|commitee|member|list|sobai|sobar|ke ke|কমিটি|সদস্য/i.test(question)) { pick = members; label = "the whole committee"; }
+  if (!pick || !pick.length) return "";
+  return `FOR THIS QUESTION (${label}): ${pick.map((m) => `${m.title}: ${m.name}`).join("; ")}. Give these names and titles in a friendly way, nothing else about them.`;
+}
+
+/** Bangladesh's current weekday, so "ajke" / "today" questions can be answered from the right schedule. */
+const todayLine = () => `TODAY: ${new Date().toLocaleDateString("en-US", { weekday: "long", timeZone: "Asia/Dhaka" })} (Bangladesh time). Friday has its own schedule; Saturday to Thursday share one.`;
+
 /** Safety net: if the model still missed the name (small models do), say it ourselves, in the student's language. */
 function peopleSentence(people, question, lang) {
   const bangla = lang === "bn" || /[ঀ-৿]/.test(question);
@@ -141,7 +158,7 @@ async function askAi(body = {}, ip = "") {
   try {
     const factsText = await facts();
     people = findPeople(question);
-    system = `${SYSTEM_PROMPT}${NL}${NL}FACTS:${NL}${factsText}${NL}${NL}${languageHint(question, lang)}${NL}${peopleHint(people)}`;
+    system = `${SYSTEM_PROMPT}${NL}${NL}FACTS:${NL}${factsText}${NL}${NL}${languageHint(question, lang)}${NL}${todayLine()}${NL}${people.length ? peopleHint(people) : groupHint(question)}`;
   } catch (err) {
     console.error("[ai] could not prepare facts:", err && err.name);
     throw busy();
