@@ -21,6 +21,7 @@ import { initComplaints } from "./features/complaints.js";
 import { initCommittee } from "./features/committee.js";
 import { initGroups } from "./features/groups.js";
 import { initChat } from "./features/chat.js";
+import { initQuickBar } from "./features/quickbar.js";
 import { initI18n } from "./i18n.js";
 
 delegateClicks({
@@ -31,6 +32,7 @@ delegateClicks({
   ...routeActions,
 });
 
+initQuickBar(); // first: phones keep the bottom bar on every page
 initModals();
 initPages();
 initTheme();

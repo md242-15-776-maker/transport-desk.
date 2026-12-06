@@ -114,6 +114,11 @@ html.lang-bn body, html.lang-bn button, html.lang-bn input, html.lang-bn select,
 html.lang-bn *, html.lang-bn *::before, html.lang-bn *::after { letter-spacing: normal !important; }
 .lang-toggle { cursor: pointer; font-weight: 700; }
 .preview-switch .lang-toggle { margin: 0 8px 0 0 !important; } /* Profile alone pushes the group to the right edge */
+/* phones and tablets: the bottom quick bar stays on every page, clear of the phone's own bottom edge, and no page hides under it */
+@media (max-width: 1180px) {
+  .hero-sidebar-menu { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .page:not(#page-home) { padding-bottom: 84px; }
+}
 /* small windows and big phones (481-680px): the bar needs ~620px, so tighten it until the 480px rules take over */
 @media (min-width: 481px) and (max-width: 680px) {
   .preview-switch > button[data-page] { padding: 14px 11px; font-size: 11px; letter-spacing: .04em; }
