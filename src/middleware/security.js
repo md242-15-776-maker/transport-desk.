@@ -27,18 +27,24 @@ const securityHeaders = () =>
         defaultSrc: ["'self'"],
         scriptSrc: ["'self'"],
         scriptSrcAttr: ["'none'"],
-        styleSrc: ["'self'", "'unsafe-inline'"],
+        styleSrc: ["'self'"], // no inline styles anywhere: colours are set through the style object, never as markup
         fontSrc: ["'self'", "data:"],
-        imgSrc: ["'self'", "data:", "https:"],
+        imgSrc: ["'self'", "data:"], // pictures are re-hosted on this site; no outside image hosts
         connectSrc: ["'self'"],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
         formAction: ["'self'"],
         frameAncestors: ["'none'"],
+        requireTrustedTypesFor: ["'script'"], // every innerHTML goes through the sanitising policy in shared/trusted.js
+        trustedTypes: ["default", "td-parse"],
+        reportUri: ["/api/v1/csp-report"],
         ...(config.isProd ? { upgradeInsecureRequests: [] } : {}),
       },
     },
-    crossOriginEmbedderPolicy: false, // route map images come from third-party hosts
+    crossOriginEmbedderPolicy: false,
+    crossOriginOpenerPolicy: { policy: "same-origin" },
+    crossOriginResourcePolicy: { policy: "same-origin" },
+    originAgentCluster: true,
     referrerPolicy: { policy: "strict-origin-when-cross-origin" },
     strictTransportSecurity: config.isProd ? { maxAge: 15552000, includeSubDomains: true } : false,
   });
@@ -51,9 +57,32 @@ const permissionsPolicy = (req, res, next) => {
 /** Same-origin only unless ALLOWED_ORIGINS is set. */
 const corsForApi = () => (config.allowedOrigins.length ? cors({ origin: config.allowedOrigins }) : (req, res, next) => next());
 
+/**
+ * CSRF guard (S2). Cookies are SameSite=Strict already; this adds two independent checks on every request that changes data:
+ *  1. Origin (or Referer) must be this very site (or one listed in ALLOWED_ORIGINS), and
+ *  2. the custom header X-TD-Request: 1 must be present (a cross-site page cannot add it without a CORS preflight we never grant).
+ * The CSP report endpoint is exempt: browsers send those reports themselves.
+ */
+const CSRF_EXEMPT = new Set(["/csp-report", "/v1/csp-report"]);
+const csrfGuard = (req, res, next) => {
+  if (["GET", "HEAD", "OPTIONS"].includes(req.method) || CSRF_EXEMPT.has(req.path)) return next();
+  const sent = req.get("origin") || req.get("referer") || "";
+  let origin = "";
+  try {
+    origin = sent ? new URL(sent).origin : "";
+  } catch {
+    origin = "";
+  }
+  const host = req.get("host") || "";
+  const sameSite = origin && new URL(origin).host === host;
+  const allowed = sameSite || config.allowedOrigins.includes(origin);
+  if (!allowed || req.get("x-td-request") !== "1") return res.status(403).json({ error: "Request blocked. Reload the page and try again." });
+  next();
+};
+
 const noStore = (req, res, next) => {
   res.setHeader("Cache-Control", "no-store");
   next();
 };
 
-module.exports = { httpsRedirect, adminOnly, securityHeaders, permissionsPolicy, corsForApi, noStore };
+module.exports = { httpsRedirect, adminOnly, securityHeaders, permissionsPolicy, corsForApi, csrfGuard, noStore };

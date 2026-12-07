@@ -2,7 +2,8 @@
 import { createSessionStore } from "/shared/store.js";
 import { createApi } from "/shared/api.js";
 
-export const session = createSessionStore("tdadmin_session");
+localStorage.removeItem("tdadmin_session"); // older versions kept a sign-in token here (S1)
+export const session = createSessionStore("tdadmin_user");
 
 /** Filled in by main.js so views can navigate without importing it (avoids circular imports). */
 export const hooks = {
@@ -13,7 +14,8 @@ export const hooks = {
 };
 
 export const api = createApi({
-  getToken: () => session.token(),
+  app: "admin",
+  hadSession: () => session.isSignedIn(),
   onUnauthorized: () => {
     session.signOut();
     hooks.onSessionEnded("Your session ended. Please sign in again.");

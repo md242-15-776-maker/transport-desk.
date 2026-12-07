@@ -15,14 +15,14 @@ export const pinLink = (url, label) => {
 
 const routesHtml = (routes) =>
   !routes || !routes.length
-    ? `<p class="modal-sub" style="text-align:center;">No routes scheduled.</p>`
+    ? `<p class="modal-sub u-tc">No routes scheduled.</p>`
     : routes
         .map((r) => {
           const stops = (r.stops || [])
             .map((s) => `<div class="stop-line"><span>${esc(s.time)}</span><span class="note">${esc(s.note)}</span>${pinLink(s.mapUrl, s.time)}</div>`)
             .join("");
-          return `<div class="route-card"><div class="route-card-head" style="background:${isHex(r.themeColor) ? r.themeColor : "#2563eb"}">${esc(r.routeTitle)}</div>${
-            stops || `<p class="modal-sub" style="text-align:center;margin:8px 0;">No stops added</p>`
+          return `<div class="route-card"><div class="route-card-head" data-bg="${isHex(r.themeColor) ? r.themeColor : "#2563eb"}">${esc(r.routeTitle)}</div>${
+            stops || `<p class="modal-sub u-tc u-my8">No stops added</p>`
           }</div>`;
         })
         .join("");
@@ -45,6 +45,8 @@ function render({ doc, region }) {
   $("#schNoticeNote").textContent = r.noticeNote || "";
   $("#satThuRoutesContainer").innerHTML = routesHtml(r.satThuRoutes);
   $("#fridayRoutesContainer").innerHTML = routesHtml(r.fridayRoutes);
+  // Route colours are applied through the style object (CSSOM): the CSP forbids style="" attributes in markup.
+  document.querySelectorAll("#page-schedule [data-bg], #scheduleModal [data-bg]").forEach((el) => (el.style.background = el.dataset.bg));
 }
 
 async function load() {

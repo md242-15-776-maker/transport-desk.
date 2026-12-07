@@ -61,6 +61,30 @@ Every hole found while attacking Transport Desk, and how it was closed. Each ite
 
 Sessions are remembered for 10 hours (token lifetime), shorter than before.
 
+## Security v2 (Heritage Edition, Phase 1)
+
+| # | Found | Fix |
+|---|---|---|
+| 41 | The sign-in token lived in `localStorage`: any future XSS could steal it (S1) | The session is an httpOnly, SameSite=Strict cookie (`td_s` students, `td_a` committee; `__Host-` + Secure in production). JavaScript never sees it; the browser keeps only the non-secret display name. `Authorization: Bearer` is accepted only in tests |
+| 42 | Cookies bring cross-site request forgery (S2) | Every non-GET needs this site's `Origin` (or `Referer`) AND the header `X-TD-Request: 1`; a form post or foreign page gets 403 |
+| 43 | Committee passwords alone protected the most powerful accounts (S3) | TOTP two-step sign-in (RFC 6238, Node crypto only): required for Admins and the Superadmin in production, optional for Executives. Secret encrypted with AES-256-GCM, one-time recovery codes stored hashed, replayed codes refused, wrong codes count towards the lockout (atomically), lost phone = Superadmin/Admin reset or `npm run twofa:reset` |
+| 44 | Sessions could not be listed or revoked, and committee sessions never idled out (S4) | Server-side session records (hash of a random id, TTL index). Committee: 30 min idle, 10 h absolute. Students: 30 days. List devices, sign one or all others out; password change ends all other sessions |
+| 45 | No record of who changed what (S5) | Append-only `AuditLog`: one entry per successful committee write plus sign-ins, lockouts and 2FA events; secrets redacted, IP hashed with a daily salt, 400-day TTL, no route and no model call can edit or delete an entry. Superadmin reads all, Admin own + Executives', Executives none |
+| 46 | Operator objects in a filter could reach a query (S6) | `sanitizeFilter` + `strictQuery` globally; our own operators are wrapped with `trusted()` |
+| 47 | Pictures could be loaded from any https host; CSP had no reporting (S7) | `img-src 'self' data:`; route pictures are re-hosted (upload) and outside addresses are dropped on save; `/csp-report` stores a cleaned, capped copy (last 500) and is rate limited |
+| 48 | Missing isolation headers (S8) | COOP same-origin, CORP same-origin, Origin-Agent-Cluster, nosniff, frame-ancestors none (snapshot-tested) |
+| 49 | Anyone could overwrite a student's routine by typing their ID (S9) | First save gives the phone a secret key (httpOnly cookie, hash stored). A save without the key is still accepted (nobody is locked out) but the old version is kept, the record is flagged, replacements are rate limited and the committee can restore |
+| 50 | The public server could write staff records (S10/S11) | Students moved to their own `studentaccounts`/`studentsessions` collections; the public server no longer creates the owner account, the committee password or indexes. Atlas user setup in LAUNCH-STEPS.md |
+| 51 | Rate limits reset on every restart and are per copy (S12) | Optional MongoDB-backed counters (`RATE_STORE=mongo`), atomic, TTL-cleaned |
+| 52 | Uploaded photos kept GPS and camera data (S13) | EXIF/XMP/comments (JPEG), text/EXIF/time chunks (PNG), comments (GIF), EXIF/XMP (WebP) are removed without re-encoding; the result is scanned again |
+| 53 | Prompt injection through committee-typed AI knowledge (S14) | Knowledge is cleaned and fenced as data; every answer passes an output filter: no prompt text, no web address or phone number that is not in the official facts, no markup |
+| 54 | No monitoring (S15) | One-line JSON logs (hashed IPs), throttled alerts to Telegram/webhook for lockout bursts, any 500, CSP spikes, AI ceiling, database down |
+| 55 | Backups never tested (S16) | `npm run restore:drill` checks a restored scratch copy; schedule in LAUNCH-STEPS.md |
+| 56 | Complaint tracking code could expose other people's complaints | The code (50 random bits, no 0/O/1/I) is stored only as a SHA-256 hash; the public lookup `GET /complaints/status/:code` is rate limited (60 / 10 min / IP) and returns status and the committee reply only, never the message; wrong codes all answer the same 404 |
+| 57 | Inline styles forced `style-src 'unsafe-inline'` | Every inline `style=` removed from both sites (colours are set through the style object); CSP is now `style-src 'self'` and a test fails if `unsafe-inline` ever returns |
+| 58 | Scheduled or expired notices could leak early / stay up | Public notice list filters by publish and expiry time on the server; the full list (`GET /notices/all`) and pinning are staff only; dates are strictly parsed (string, valid, within a year, expiry after start) |
+| 59 | Spreadsheet formula injection in the complaints CSV export | Cells that start with `=`, `+`, `-`, `@`, tab or CR are prefixed with an apostrophe |
+
 ## Accessibility pass (same round)
 
 axe-core (WCAG 2 A/AA + best practice) over every student page, every modal, the chat and every committee view, in light and dark: **0 violations** after fixing contrast on green fills and green text, missing labels (theme toggle, editor fields), heading order, landmarks (`main`, chat `aside`) and an empty table header.
@@ -73,3 +97,8 @@ axe-core (WCAG 2 A/AA + best practice) over every student page, every modal, the
 - Rotate the Atlas database password (it appeared in git history) and any other credential that ever appeared there.
 - The second Render service (`npm run admin`) must be created and, if possible, locked with `ADMIN_ALLOWED_IPS`.
 - Staff can rename themselves, so an executive could imitate another member's name. Titles cannot be self-assigned.
+
+- Trusted Types enforced through one sanitising default policy (`shared/trusted.js`); CSP `require-trusted-types-for 'script'`. Verified in Edge: injected `<img onerror>`, `javascript:` links and `<script>` are stripped, table-row fragments still render.
+- Maintenance switch (admin/superadmin) and emergency sign-out (superadmin only), both with attack tests; role-matrix test covers every staff endpoint; schedule versions, heatmap and Activity view are staff-only and absent from the student allowlist.
+- Not run: Lighthouse (the sandbox blocked downloading it). axe is clean.
+- /routine/scan is public but limited (per-IP hourly cap + AI daily ceiling), validates and scans the file before any AI call, sends no ID or name, never echoes the model's text, stores nothing; model output is reduced to one start/end time per weekday.

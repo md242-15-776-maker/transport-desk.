@@ -16,7 +16,7 @@ const item = (q) => `<div class="item ${q.answer ? "done" : ""}">
   <div class="row">
     <button type="button" class="btn sm" data-action="question-answer" data-id="${esc(q._id)}">${q.answer ? "Update answer" : "Send answer"}</button>
     <button type="button" class="btn danger sm" data-action="question-delete" data-id="${esc(q._id)}">Delete</button>
-    ${q.answer ? `<span class="sub" style="margin:0 0 0 auto">Answered by ${esc(q.answeredBy)}</span>` : ""}</div></div>`;
+    ${q.answer ? `<span class="sub m-0 ml-auto">Answered by ${esc(q.answeredBy)}</span>` : ""}</div></div>`;
 
 export async function render(box) {
   const all = await api("/questions");

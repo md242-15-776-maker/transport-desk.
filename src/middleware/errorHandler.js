@@ -19,6 +19,7 @@ function errorHandler(err, req, res, next) {
   if (err && err.code === 11000) return res.status(409).json({ error: "That record already exists." });
 
   console.error("[error]", err && err.stack ? err.stack : err);
+  require("../lib/alerts").notify("server-error", "a request failed with a server error (500). Check the logs.");
   return res.status(500).json({ error: "Something went wrong. Please try again." });
 }
 

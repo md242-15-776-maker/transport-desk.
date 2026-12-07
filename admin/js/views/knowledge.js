@@ -23,7 +23,7 @@ function draw(box = $("#view-knowledge")) {
       ${d.items
         .map(
           (item, i) => `<div class="rule"><span class="n">${i + 1}</span>
-        <div style="flex:1;min-width:0">
+        <div class="flex-1">
           <label>Question</label>
           <textarea ${bind("kb", `items.${i}.question`)} maxlength="200" rows="2" aria-label="Question ${i + 1}">${esc(item.question)}</textarea>
           <label>Answer</label>

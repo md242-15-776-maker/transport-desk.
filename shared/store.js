@@ -45,16 +45,15 @@ export function createPersistedStore(key, initial, valid = () => true) {
   return store;
 }
 
-/** Sign-in state: { token, user } or null. Shared shape for both sites. */
+/** Sign-in state: { user } or null. Only non-secret display info lives in the browser; the session itself is an httpOnly cookie (S1). */
 export function createSessionStore(key) {
-  const store = createPersistedStore(key, { token: null, user: null }, (s) => typeof s.token === "string" && s.user && typeof s.user.role === "string");
+  const store = createPersistedStore(key, { user: null }, (s) => s.user && typeof s.user.role === "string");
   return {
     ...store,
-    isSignedIn: () => !!store.get().token,
+    isSignedIn: () => !!store.get().user,
     user: () => store.get().user,
-    token: () => store.get().token,
     role: () => (store.get().user && store.get().user.role) || "",
-    signIn: (token, user) => store.set({ token, user }),
-    signOut: () => store.set({ token: null, user: null }),
+    signIn: (user) => store.set({ user }),
+    signOut: () => store.set({ user: null }),
   };
 }

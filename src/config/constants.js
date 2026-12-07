@@ -17,6 +17,7 @@ const SEMESTER_SYSTEMS = Object.freeze(["bi", "tri"]);
 const GOING_TIMES = Object.freeze(["07:00", "08:30", "10:00", "12:00"]);
 const COMING_TIMES = Object.freeze(["11:15", "13:30", "16:20", "18:10"]);
 
+const COMPLAINT_STATUSES = Object.freeze(["Open", "Seen", "Resolved"]);
 const COMPLAINT_CATEGORIES = Object.freeze(["bus", "driver", "schedule", "route", "other"]);
 
 module.exports = {
@@ -29,4 +30,5 @@ module.exports = {
   GOING_TIMES,
   COMING_TIMES,
   COMPLAINT_CATEGORIES,
+  COMPLAINT_STATUSES,
 };

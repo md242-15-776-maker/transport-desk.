@@ -1,0 +1,32 @@
+/* Heritage Transit typography: three voices (serif headlines, sans text, mono figures). Only the scale from tokens.css. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--t-16);
+  line-height: 1.55;
+  font-feature-settings: "kern", "liga";
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 400; line-height: 1.15; margin: 0 0 var(--s-3); color: var(--ink); text-wrap: balance; }
+h1 { font-size: var(--t-39); }
+h2 { font-size: var(--t-25); }
+h3 { font-size: var(--t-20); }
+h4 { font-size: var(--t-16); font-family: var(--font-body); font-weight: 600; }
+@media (min-width: 900px) { h1 { font-size: var(--t-49); } h2 { font-size: var(--t-31); } }
+p { margin: 0 0 var(--s-3); max-width: 68ch; }
+small, .small { font-size: var(--t-14); }
+.fine { font-size: var(--t-12); color: var(--ink-2); }
+.muted { color: var(--ink-2); }
+.mono, .num, time { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.label { font-variant-caps: all-small-caps; letter-spacing: 0.06em; font-weight: 600; font-size: var(--t-14); color: var(--ink-2); }
+a { color: var(--link); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+:lang(bn) { font-size: 1.06em; line-height: 1.7; }
+:lang(bn) h1, :lang(bn) h2, :lang(bn) h3 { line-height: 1.3; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--r-1); }
+::selection { background: var(--brass); color: var(--ink); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; } }

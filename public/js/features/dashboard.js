@@ -15,9 +15,9 @@ function renderTable(tableId, rows, prefix) {
       return `<tr>
         <td data-label="Route"><span class="route-badge">${prefix}${i + 1}</span></td>
         <td data-label="Departs" class="board-time">${esc(row.display)}</td>
-        <td data-label="CLG" style="text-align:center;font-weight:600;">${Number(row.Clg) || 0}</td>
-        <td data-label="SR" style="text-align:center;font-weight:600;">${Number(row.SR) || 0}</td>
-        <td data-label="KP" style="text-align:center;font-weight:600;">${Number(row.KP) || 0}</td>
+        <td data-label="CLG" class="u-tc u-b">${Number(row.Clg) || 0}</td>
+        <td data-label="SR" class="u-tc u-b">${Number(row.SR) || 0}</td>
+        <td data-label="KP" class="u-tc u-b">${Number(row.KP) || 0}</td>
         <td data-label="Total" class="${count === 0 ? "board-count zero" : "board-count"}">${count}</td>
       </tr>`;
     })
@@ -38,7 +38,7 @@ function render({ data, loading, day }) {
   renderTable("comingTable", data.coming || [], "C");
   const unmatched = Number(data.unmatchedCount) || 0;
   const box = $("#unmatchedBox");
-  box.style.display = unmatched > 0 ? "block" : "none";
+  box.hidden = unmatched === 0;
   box.textContent = `${unmatched} student schedule requirement(s) fall outside all scheduled bus hours.`;
   $("#boardUpdated").textContent = "Updated " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }

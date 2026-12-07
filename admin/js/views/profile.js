@@ -33,7 +33,7 @@ export function profileCard(m, { canTitle, heading, closable = false }) {
       <div>
         <label for="pfPhotoFile">Profile picture <span class="hint">(optional, PNG / JPG / WebP, under 3 MB)</span></label>
         <input type="hidden" id="pfPhoto" value="${esc(m.photo || "")}" />
-        <input type="file" id="pfPhotoFile" accept="image/png,image/jpeg,image/webp,image/gif" data-photo-file />
+        <input type="file" id="pfPhotoFile" accept="image/*" data-photo-file />
         <button type="button" class="btn quiet" data-action="photo-remove" ${m.photo ? "" : "hidden"} id="pfPhotoRemove">Remove picture</button>
       </div>
     </div>
@@ -43,7 +43,7 @@ export function profileCard(m, { canTitle, heading, closable = false }) {
     <div class="two"><div><label for="pfWa">WhatsApp</label><input id="pfWa" name="pf-wa" autocomplete="off" maxlength="300" value="${esc(m.whatsapp)}" placeholder="01XXXXXXXXX or wa.me link" inputmode="url" /></div>
     <div><label for="pfIg">Instagram</label><input id="pfIg" name="pf-ig" autocomplete="off" maxlength="300" value="${esc(m.instagram)}" placeholder="@username or profile link" /></div></div>
     <div class="two"><div><label for="pfFb">Facebook</label><input id="pfFb" name="pf-fb" autocomplete="off" maxlength="300" value="${esc(m.facebook)}" placeholder="facebook.com/your.profile" /></div><div></div></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button type="button" class="btn primary" data-action="profile-save" data-id="${esc(m.studentId)}" data-title="${canTitle ? "1" : "0"}">Save profile</button>${
+    <div class="flex-wrap-row"><button type="button" class="btn primary" data-action="profile-save" data-id="${esc(m.studentId)}" data-title="${canTitle ? "1" : "0"}">Save profile</button>${
       closable ? `<button type="button" class="btn quiet" data-action="team-profile-close">Close</button>` : ""
     }</div></div>`;
 }
@@ -61,7 +61,7 @@ export const actions = {
       if (el.dataset.title === "1") body.designation = $("#pfTitle").value;
       try {
         const data = await api("/auth/profile", { method: "PATCH", body });
-        if (data.user.studentId === session.user().studentId) session.signIn(session.token(), { ...session.user(), name: data.user.name });
+        if (data.user.studentId === session.user().studentId) session.signIn({ ...session.user(), name: data.user.name });
         toast(data.message, "ok");
         hooks.reload();
       } catch (err) {

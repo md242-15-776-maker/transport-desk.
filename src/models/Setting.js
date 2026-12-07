@@ -6,6 +6,8 @@ const SettingSchema = new mongoose.Schema(
   {
     committeePasswordHash: { type: String, default: null },
     committeePasswordUpdatedBy: { type: String, default: "" },
+    maintenance: { type: Boolean, default: false }, // students can read but not submit while this is on
+    maintenanceMessage: { type: String, default: "", maxlength: 200 },
   },
   { timestamps: true }
 );

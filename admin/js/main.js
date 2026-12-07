@@ -4,6 +4,7 @@
  *
  * Security: no inline scripts or handlers (CSP script-src 'self'); the server re-checks your role on every request.
  */
+import "/shared/trusted.js"; // must be first: installs the Trusted Types policy
 import { $, $$, delegateClicks, withBusy } from "/shared/dom.js";
 import { api, session, hooks } from "./state.js";
 import "./pwfield.js"; // "hold to show" eyes on every password box
@@ -19,8 +20,10 @@ import * as complaints from "./views/complaints.js";
 import * as questions from "./views/questions.js";
 import * as team from "./views/team.js";
 import * as account from "./views/account.js";
+import * as activity from "./views/activity.js";
+import { startTwoFactor, initTwoFactor } from "./twofa.js";
 
-const views = { overview, notices, schedule, routes, rules, knowledge, groups, complaints, questions, team, account };
+const views = { overview, notices, schedule, routes, rules, knowledge, groups, complaints, questions, activity, team, account };
 let current = null;
 
 /* ----------------------------------------------------------------- navigation */
@@ -63,10 +66,14 @@ hooks.setComplaintBadge = (count) => {
   badge.textContent = count;
 };
 
+initTwoFactor();
+
 /* ----------------------------------------------------------------- sign in / out */
 function showLogin(message = "", ok = false) {
   $("#app").hidden = true;
   $("#login").hidden = false;
+  $("#tfForm").hidden = true;
+  $("#loginForm").hidden = false;
   const msg = $("#loginMsg");
   msg.textContent = message;
   msg.className = "msg" + (ok ? " ok" : "");
@@ -95,7 +102,8 @@ $("#loginForm").addEventListener("submit", async (event) => {
   if (!studentId || !password) return showLogin("Enter your ID and password.");
   try {
     const data = await withBusy($("#loginBtn"), () => api("/auth/login", { method: "POST", body: { studentId, password, console: true } }));
-    session.signIn(data.token, data.user);
+    if (data.twoFactor) return startTwoFactor(data, { onDone: (user) => { session.signIn(user); showApp(); }, onCancel: () => showLogin() });
+    session.signIn(data.user);
     showApp();
   } catch (err) {
     showLogin(err.message);
@@ -113,6 +121,7 @@ delegateClicks({
   ...groups.actions,
   ...complaints.actions,
   ...questions.actions,
+  ...activity.actions,
   ...team.actions,
   ...account.actions,
 
@@ -138,6 +147,16 @@ $$("#side button").forEach((b) => b.addEventListener("click", () => go(b.dataset
 window.addEventListener("hashchange", () => {
   const want = location.hash.replace("#", "");
   if (session.isSignedIn() && views[want] && want !== current) go(want);
+});
+
+/* ----------------------------------------------------------------- keyboard: Alt+1..9 jumps to the Nth item in the side menu */
+document.addEventListener("keydown", (e) => {
+  if (!e.altKey || e.ctrlKey || e.metaKey || !/^[1-9]$/.test(e.key) || !session.isSignedIn() || $("#app").hidden) return;
+  const target = $$("#side button")[Number(e.key) - 1];
+  if (target && !target.hidden) {
+    e.preventDefault();
+    go(target.dataset.view);
+  }
 });
 
 /* ----------------------------------------------------------------- theme */
@@ -171,7 +190,7 @@ initEditorBindings();
   if (!session.isSignedIn()) return showLogin();
   try {
     const { user } = await api("/auth/me");
-    session.signIn(session.token(), user); // the role may have changed on the server
+    session.signIn(user); // the role may have changed on the server
     showApp();
   } catch {
     if (session.isSignedIn()) showLogin("Could not reach the server. Try again."); // a 401 already showed the sign-in screen

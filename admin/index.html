@@ -4,14 +4,15 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex, nofollow" />
-<meta name="theme-color" content="#0E1F17" />
+<meta name="theme-color" content="#16231d" />
 <title>Transport Desk · Committee</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/spacegrotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/shared/fonts.css">
+<link rel="stylesheet" href="/shared/tokens.css">
 <link rel="stylesheet" href="admin.css">
 <script src="theme.js"></script>
 </head>
@@ -35,6 +36,29 @@
     <button type="submit" class="btn primary block" id="loginBtn">Sign in</button>
     <p id="loginMsg" class="msg" role="alert"></p>
     <p class="fine">Executives, Admins and the Superadmin only. Five wrong passwords lock the account for 15 minutes.</p>
+  </form>
+
+  <form id="tfForm" class="login-card" hidden novalidate>
+    <h1 class="brand big">TRANSPORT<span>DESK</span></h1>
+    <p class="login-tag" id="tfTitle">Two-step sign-in</p>
+    <div id="tfMain">
+      <div id="tfEnroll" hidden>
+        <p class="hint">1. Open an authenticator app (Google Authenticator, Microsoft Authenticator, Aegis) and add an account with this setup key:</p>
+        <p class="setupkey" id="tfSecret" aria-live="polite"></p>
+        <p class="hint">2. Type the 6-digit code the app shows.</p>
+      </div>
+      <label for="tfCode" id="tfLabel">6-digit code from your app</label>
+      <input id="tfCode" inputmode="numeric" autocomplete="one-time-code" maxlength="24" placeholder="123456" required />
+      <button type="submit" class="btn primary block" id="tfBtn">Sign in</button>
+      <button type="button" class="btn quiet block" id="tfAlt">Use a recovery code instead</button>
+      <button type="button" class="btn quiet block" id="tfBack">Back</button>
+      <p id="tfMsg" class="msg" role="alert"></p>
+    </div>
+    <div id="tfCodes" hidden>
+      <p class="hint"><strong>Save these 10 recovery codes now.</strong> Each works once if you lose your phone. They are not shown again.</p>
+      <ol class="recovery" id="tfCodeList"></ol>
+      <button type="button" class="btn primary block" id="tfDone">I saved them. Continue</button>
+    </div>
   </form>
 </main>
 
@@ -61,6 +85,7 @@
     <button type="button" data-view="groups">Groups</button>
     <button type="button" data-view="complaints">Complaints <b class="count" id="complaintCount" hidden></b></button>
     <button type="button" data-view="questions">Student questions <b class="count" id="questionCount" hidden></b></button>
+    <button type="button" data-view="activity">Activity</button>
     <button type="button" data-view="team" id="navTeam">Committee team</button>
     <button type="button" data-view="account">My account</button>
   </nav>
@@ -75,7 +100,8 @@
     <section id="view-groups" class="view" hidden></section>
     <section id="view-complaints" class="view" hidden></section>
     <section id="view-questions" class="view" hidden></section>
-    <section id="view-team" class="view" hidden></section>
+    <section id="view-activity" class="view" hidden></section>
+    <section id="view-team"class="view" hidden></section>
     <section id="view-account" class="view" hidden></section>
   </main>
 </div>

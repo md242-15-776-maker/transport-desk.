@@ -1,8 +1,17 @@
 import { esc } from "/shared/dom.js";
 import { api, session, hooks } from "../state.js";
 
+/** Level 0-5 from the count, so colour is a class (no inline styles under our CSP). */
+const level = (n, max) => (n ? Math.max(1, Math.ceil((n / max) * 5)) : 0);
+
+const heatHtml = (h) => `<div class="card"><h3>Morning bus demand</h3>
+  <p class="hint">How many students plan to take each bus, by day. Darker means more.</p>
+  <div class="scroll-x"><table class="heat"><thead><tr><th></th>${h.slots.map((s) => `<th>${esc(s.display)}</th>`).join("")}</tr></thead><tbody>
+  ${h.rows.map((r) => `<tr><th>${esc(r.day.slice(0, 3))}</th>${r.counts.map((n) => `<td class="lv${level(n, h.max)}" title="${esc(n)}">${n || ""}</td>`).join("")}</tr>`).join("")}
+  </tbody></table></div></div>`;
+
 export async function render(box) {
-  const s = await api("/admin/stats");
+  const [s, heat] = await Promise.all([api("/admin/stats"), api("/admin/heatmap").catch(() => null)]);
   hooks.setComplaintBadge(s.openComplaints);
   hooks.setQuestionBadge(s.openQuestions);
   box.innerHTML = `
@@ -19,6 +28,7 @@ export async function render(box) {
       <div class="stat"><b>${s.rules}</b><span>Rules</span></div>
       <div class="stat"><b>${s.staff}</b><span>Committee members</span></div>
     </div>
+    ${heat ? heatHtml(heat) : ""}
     <div class="card"><h3>Quick actions</h3><div class="quick">
       <button class="btn quiet" data-action="goto" data-view="notices">Post a notice</button>
       <button class="btn quiet" data-action="goto" data-view="schedule">Edit bus schedule</button>

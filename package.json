@@ -14,7 +14,16 @@
     "db:clear": "node scripts/db.js clear",
     "committee:seed": "node scripts/seed-committee.js",
     "schedule:apply": "node scripts/apply-schedule.js",
-    "rules:update": "node scripts/update-rules.js"
+    "rules:update": "node scripts/update-rules.js",
+    "lint": "node scripts/lint.js",
+    "secrets": "node scripts/secret-scan.js",
+    "secrets:history": "node scripts/secret-scan.js --history",
+    "audit": "npm audit --omit=dev",
+    "check": "npm run lint && npm test && npm audit --omit=dev && npm run secrets",
+    "pack": "node scripts/pack.js",
+    "twofa:reset": "node scripts/twofa-reset.js",
+    "restore:drill": "node scripts/restore-drill.js",
+    "preview": "node scripts/preview.js"
   },
   "dependencies": {
     "compression": "^1.8.1",

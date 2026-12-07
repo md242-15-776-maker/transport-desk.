@@ -56,7 +56,7 @@ function render({ doc, route }) {
   if (!active) {
     $("#routeModalTitle").textContent = "Bus Route Details";
     $("#routeImageContainer").hidden = true;
-    $("#routeStoppagesContainer").innerHTML = `<p class="modal-sub" style="text-align:center;">No routes yet.</p>`;
+    $("#routeStoppagesContainer").innerHTML = `<p class="modal-sub u-tc">No routes yet.</p>`;
     return;
   }
   $("#routeModalTitle").textContent = active.routeName || "Bus Route Details";
@@ -68,7 +68,7 @@ function render({ doc, route }) {
           (s, i) => `<div class="route-stop-line"><div class="lft"><span class="stop-num">#${i + 1}</span><span>${esc(s.stopName)}</span>${s.landmark ? `<span class="lm">(${esc(s.landmark)})</span>` : ""}</div>${pinLink(s.mapUrl, s.stopName)}</div>`
         )
         .join("")}</div>`
-    : `<p class="modal-sub" style="text-align:center;">No stoppages listed for this route.</p>`;
+    : `<p class="modal-sub u-tc">No stoppages listed for this route.</p>`;
 }
 
 async function load() {

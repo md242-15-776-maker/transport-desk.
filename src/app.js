@@ -10,6 +10,7 @@ const fs = require("fs");
 const path = require("path");
 const express = require("express");
 const compression = require("compression");
+require("./lib/mongooseSetup");
 const config = require("./config");
 const security = require("./middleware/security");
 const { errorHandler } = require("./middleware/errorHandler");
@@ -30,8 +31,10 @@ function createApp({ mode = config.appMode } = {}) {
   if (mode === "admin") app.use(security.adminOnly);
   if (config.isProd) app.use(security.httpsRedirect);
   app.use(security.securityHeaders(), security.permissionsPolicy, compression());
+  app.use("/api", require("./lib/logger").requestLog);
   app.use("/api", security.corsForApi());
-  app.use(express.json({ limit: "100kb" }));
+  app.use("/api", security.csrfGuard);
+  app.use(express.json({ limit: "100kb", type: ["application/json", "application/csp-report", "application/reports+json"] }));
 
   // ----- API (versioned; /api is kept as an alias of /api/v1) -----
   const api = buildApiRouter(mode);
@@ -41,6 +44,7 @@ function createApp({ mode = config.appMode } = {}) {
   // For uptime monitors: 200 only while the database connection is up, 503 otherwise. Reveals nothing else.
   app.get("/health", (req, res) => {
     const up = require("mongoose").connection.readyState === 1;
+    if (!up) require("./lib/alerts").notify("db-down", "the database connection is down");
     res.status(up ? 200 : 503).json({ status: up ? "ok" : "down" });
   });
 

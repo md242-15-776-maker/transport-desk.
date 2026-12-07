@@ -6,6 +6,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <title>Transport Desk</title>
 <meta name="google-site-verification" content="KBmcYq846Cuz39jFp2rd1NnG2LgTgu3cyOpl9BV7KqA" />
 <meta name="description" content="Transport Desk - Live campus bus routine, schedule, and student demand tracker." />
@@ -35,6 +36,7 @@
 <link rel="stylesheet" href="/css/chat.css">
 <link rel="stylesheet" href="/css/footer.css">
 <link rel="stylesheet" href="/css/polish.css">
+<link rel="stylesheet" href="/css/utility.css">
 <script src="/js/theme.js"></script>
 </head>
 <body>
@@ -46,7 +48,7 @@
   <button type="button" data-page="routine">Submit routine</button>
   <button type="button" data-page="dashboard">Dashboard</button>
   <button type="button" id="openProfileBtn" class="nav-profile-btn" aria-label="Profile" data-action="open-modal" data-modal="profileModal" aria-haspopup="dialog">
-    <i class="ti ti-user" style="font-size: 13px;"></i><span id="profileNavLabel">PROFILE</span>
+    <i class="ti ti-user u-fs13"></i><span id="profileNavLabel">PROFILE</span>
   </button>
   <button type="button" id="langToggle" class="nav-profile-btn lang-toggle" data-no-i18n aria-label="বাংলায় দেখুন" aria-pressed="false">বাংলা</button>
   <label class="theme-toggle-slider" for="themeToggle" title="Toggle light/dark mode">
@@ -118,10 +120,10 @@
           <a class="btn-solid" data-goto="routine" role="button" tabindex="0">Submit routine</a>
           <a class="btn-ghost" data-goto="dashboard" role="button" tabindex="0">View live board <span class="arrow">&rarr;</span></a>
         </div>
-        <div class="hero-stats" style="display: flex; align-items: center; gap: 12px; margin-top: 14px;">
+        <div class="hero-stats u-hero-stats">
           <span class="stat-pill"><span class="stat-dot"></span>Sat-Thu only</span>
-          <button type="button" class="btn-solid" data-action="open-modal" data-modal="committeeModal" style="display: inline-flex; align-items: center; margin: 0;" aria-haspopup="dialog">
-            <i class="ti ti-users" style="margin-right: 6px; font-size: 1.1em;"></i>Committee Members
+          <button type="button" class="btn-solid" data-action="open-modal" data-modal="committeeModal" aria-haspopup="dialog">
+            <i class="ti ti-users u-icon-gap"></i>Committee Members
           </button>
         </div>
         <div class="hero-dots"><span class="dot active"></span><span class="dot"></span></div>
@@ -132,10 +134,10 @@
         <div class="float-card float-card-2"><span class="fc-dot"></span>DSC</div>
         <svg viewBox="0 0 420 420" class="route-svg">
           <line x1="30" y1="210" x2="390" y2="210" class="route-line" />
-          <circle cx="60" cy="210" r="7" class="route-stop" style="animation-delay:0s"/>
-          <circle cx="160" cy="210" r="7" class="route-stop" style="animation-delay:.4s"/>
-          <circle cx="260" cy="210" r="7" class="route-stop" style="animation-delay:.8s"/>
-          <circle cx="360" cy="210" r="7" class="route-stop" style="animation-delay:1.2s"/>
+          <circle cx="60" cy="210" r="7" class="route-stop u-d0"/>
+          <circle cx="160" cy="210" r="7" class="route-stop u-d1"/>
+          <circle cx="260" cy="210" r="7" class="route-stop u-d2"/>
+          <circle cx="360" cy="210" r="7" class="route-stop u-d3"/>
           <g class="route-bus">
             <rect x="-28" y="188" width="56" height="30" rx="6" class="bus-body"/>
             <rect x="-22" y="194" width="16" height="12" rx="2" class="bus-window"/>
@@ -179,6 +181,13 @@
     <div class="card">
       <h2>Weekly routine</h2>
       <p class="card-note">Select your preferred going and coming bus for each day. Check "No class" for a day off.</p>
+      <div class="scan-box">
+        <h3 class="sub-h">Fill it from a picture</h3>
+        <p class="card-note">Upload a screenshot or photo of your class routine. An AI reads it and picks your buses. Check them, then save. Your picture is not saved anywhere.</p>
+        <input type="file" id="scanFile" accept="image/*" hidden />
+        <button type="button" id="scanBtn" class="btn btn-quiet btn-sm" data-action="scan-pick">Choose a picture</button>
+        <div id="scanStatus" class="form-status" role="status" aria-live="polite"></div>
+      </div>
       <div class="card-actions">
         <button type="button" class="btn btn-quiet btn-sm" data-action="copy-first-day"><i class="ti ti-copy"></i> Copy Saturday to all days</button>
       </div>
@@ -199,7 +208,7 @@
   <div class="container">
     <div class="tabs" id="dayTabs" role="tablist" aria-label="Day"></div>
     <div class="filter-row">
-      <label for="filterSelect" style="margin:0">Semester system</label>
+      <label for="filterSelect" class="u-m0">Semester system</label>
       <select id="filterSelect">
         <option value="both">Both (Bi + Tri)</option>
         <option value="bi">Bi only</option>
@@ -209,13 +218,13 @@
     <div class="board-meta"><span><span class="live-dot"></span>Live &middot; refreshes every minute</span><span id="boardUpdated"></span></div>
     <div class="card">
       <h2>Going &mdash; to campus</h2>
-      <table class="board" id="goingTable"><thead><tr><th>Route</th><th>Departs</th><th style="text-align:center">Clg</th><th style="text-align:center">SR</th><th style="text-align:center">KP</th><th style="text-align:right">Total</th></tr></thead><tbody></tbody></table>
+      <table class="board" id="goingTable"><thead><tr><th>Route</th><th>Departs</th><th class="u-tc">Clg</th><th class="u-tc">SR</th><th class="u-tc">KP</th><th class="u-tr">Total</th></tr></thead><tbody></tbody></table>
     </div>
     <div class="card">
       <h2>Coming &mdash; from campus</h2>
-      <table class="board" id="comingTable"><thead><tr><th>Route</th><th>Departs</th><th style="text-align:center">Clg</th><th style="text-align:center">SR</th><th style="text-align:center">KP</th><th style="text-align:right">Total</th></tr></thead><tbody></tbody></table>
+      <table class="board" id="comingTable"><thead><tr><th>Route</th><th>Departs</th><th class="u-tc">Clg</th><th class="u-tc">SR</th><th class="u-tc">KP</th><th class="u-tr">Total</th></tr></thead><tbody></tbody></table>
     </div>
-    <div id="unmatchedBox" class="unmatched" style="display:none"></div>
+    <div id="unmatchedBox" class="unmatched" hidden></div>
   </div>
 </div>
 
@@ -386,6 +395,21 @@
         <button type="submit" class="btn btn-primary">Send anonymously</button>
         <div id="complainStatus" class="form-status" role="status" aria-live="polite"></div>
       </form>
+      <div id="complainReceipt" class="receipt" hidden>
+        <p class="modal-sub">Your tracking code. Keep it: it is the only way to see the committee's reply later.</p>
+        <p class="receipt-code" id="receiptCode"></p>
+        <button type="button" class="btn btn-ghost" data-action="copy-code">Copy code</button>
+      </div>
+      <hr class="rule-line" />
+      <h3 class="sub-h">Check a reply</h3>
+      <form id="trackForm" novalidate>
+        <div class="field">
+          <label for="trackCode">Tracking code</label>
+          <input id="trackCode" maxlength="14" placeholder="XXXXX-XXXXX" autocomplete="off" autocapitalize="characters" />
+        </div>
+        <button type="submit" class="btn btn-primary">Check</button>
+      </form>
+      <div id="trackResult" class="track-result" role="status" aria-live="polite"></div>
     </div>
   </div>
 </div>

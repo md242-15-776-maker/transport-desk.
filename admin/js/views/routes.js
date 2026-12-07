@@ -29,7 +29,7 @@ function draw(box = $("#view-routes")) {
   const image = safeHref(r.imageUrl);
   const stops = (r.stops || [])
     .map(
-      (s, i) => `<div class="stop"><div class="ed-row" style="margin:0">
+      (s, i) => `<div class="stop"><div class="ed-row m-0">
         <input class="grow" ${bind("rt", `stops.${i}.stopName`)} value="${esc(s.stopName)}" maxlength="80" placeholder="Stop name" aria-label="Stop name" />
         <input class="grow" ${bind("rt", `stops.${i}.landmark`)} value="${esc(s.landmark)}" maxlength="120" placeholder="Landmark (optional)" aria-label="Landmark" />
         <button type="button" class="btn quiet sm" data-action="rt-move" data-dir="-1" data-s="${i}" aria-label="Move up" ${i === 0 ? "disabled" : ""}>↑</button>
@@ -50,8 +50,8 @@ function draw(box = $("#view-routes")) {
       <label>Route name</label><input ${bind("rt", "routeName")} value="${esc(r.routeName)}" maxlength="60" />
       <div class="two"><div><label for="rtImageUrl">Map image</label>
         <input id="rtImageUrl" ${bind("rt", "imageUrl")} value="${esc(r.imageUrl)}" maxlength="600" placeholder="Paste an image link (https://…)" />
-        <div class="row" style="margin-top:8px"><label class="btn line sm" style="margin:0;cursor:pointer" for="rtImageFile">Upload from device</label>
-          <input id="rtImageFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-upload="rt-image" hidden />
+        <div class="row mt-s"><label class="btn line sm m-0 is-pointer" for="rtImageFile">Upload from device</label>
+          <input id="rtImageFile" type="file" accept="image/*" data-upload="rt-image" hidden />
           ${r.imageUrl ? `<button type="button" class="btn quiet sm" data-action="rt-clear-image">Remove image</button>` : ""}</div>
         <p class="hint">Upload a PNG, JPG, GIF or WebP (up to 3 MB) <strong>or</strong> paste a link. Either one works.</p></div>
       <div><label>Click opens (Google Maps route link)</label><input ${bind("rt", "mapLink")} value="${esc(r.mapLink)}" maxlength="600" placeholder="https://maps.google.com/…" /></div></div>

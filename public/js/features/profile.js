@@ -28,7 +28,7 @@ async function save(event) {
   setStatus(status, "Saving...");
   try {
     const data = await withBusy($("#profSubmitBtn"), () => api("/auth/login", { method: "POST", body: { studentId, name: nameInput().value.trim() } }));
-    session.signIn(data.token, data.user);
+    session.signIn(data.user);
     setStatus(status, data.message, "ok");
     toast(`Welcome, ${data.user.name.split(" ")[0]}!`, "ok");
   } catch (err) {
@@ -59,7 +59,7 @@ export async function initProfile() {
   if (session.isSignedIn()) {
     try {
       const { user } = await api("/auth/me");
-      session.signIn(session.token(), user);
+      session.signIn(user);
     } catch {
       /* a 401 already signed the user out */
     }

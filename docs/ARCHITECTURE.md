@@ -62,10 +62,18 @@ Versioned: `/api/v1/...`, with `/api/...` kept as an alias.
 | `POST /auth/assign-role` | admin, superadmin | an Admin is created with a personal password; an Executive needs none; executives cannot call it. Admins and the Superadmin may appoint Admins and Executives and set an Admin's password; only the Superadmin can demote or remove an Admin |
 | `DELETE /auth/remove-user` | staff | Superadmin never removable; Admin removed only by Superadmin or by leaving; Executive removed by Admin/Superadmin or by leaving |
 | `GET /notices`, `/schedule`, `/routemaps`, `/rules`, `/groups` | anyone | read |
-| `POST /notices`, `DELETE /notices/:id`, `PUT /schedule`, `PUT /routemaps`, `PUT /rules`, `PUT /groups` | staff | groups must be Messenger/Facebook https links |
+| `GET /notices/all`, `POST /notices` (optional `pinned`, `publishAt`, `expiresAt`), `PATCH /notices/:id/pin`, `DELETE /notices/:id`, `PUT /schedule`, `PUT /routemaps`, `PUT /rules`, `PUT /groups` | staff | groups must be Messenger/Facebook https links |
+| `GET /schedule/versions`, `POST /schedule/versions/:id/restore` | staff | last 20 saved schedules; restoring saves a new version (rollback is itself undoable) |
+| `POST /routine/scan` (raw image body) | anyone, limited | the AI reads a class-routine picture and returns suggested bus choices (`{routine, found}`); nothing is stored; max 2 MB; `SCAN_PER_HOUR` per IP plus the AI daily ceiling |
+| `GET /admin/heatmap` | staff | going-bus demand by day and time slot: counts only |
+| `GET /admin/maintenance`, `PUT /admin/maintenance` | admin, superadmin | while on, the student site answers every write (except sign-in/out and CSP reports) with 503; reading still works |
+| `POST /admin/emergency-signout` | superadmin | ends every other committee session |
+| `GET /admin/routine-flags`, `POST /admin/routine-flags/:id/restore\|dismiss` | staff | routines saved from a device without the key |
+| `GET /admin/audit`, `GET /admin/csp-reports` | admin, superadmin | read only |
 | `POST /routine`, `GET /demand` | anyone | routine is rate limited; demand returns counts only |
-| `POST /complaints` | anyone | anonymous, honeypot + rate limited |
-| `GET /complaints`, `PATCH /complaints/:id/resolve`, `DELETE /complaints/:id` | staff | |
+| `POST /complaints` | anyone | anonymous, honeypot + rate limited; answers with a tracking `code` (stored only as a hash) |
+| `GET /complaints/status/:code` | anyone | status + committee reply for the holder of the code; rate limited; nothing else is returned |
+| `GET /complaints`, `PATCH /complaints/:id/resolve`, `PATCH /complaints/:id/reply` (status + reply), `DELETE /complaints/:id` | staff | |
 | `POST /questions`, `POST /questions/mine` | committee site only | older help-chat questions (student ID + name + question). The student site no longer has these: the chat uses the AI helper and never collects questions |
 | `POST /ask` | anyone | AI helper (Gemini by default, or Groq / DeepSeek via `AI_PROVIDER`; called from the server only). Body `{ question }`, nothing identifying is sent. Rate limited per IP, daily site-wide ceiling, 503 when `AI_API_KEY` is not set (the chat then falls back to built-in answers and the committee inbox) |
 | `GET /knowledge`, `PUT /knowledge` | staff | the AI helper's "brain": question + official answer pairs (max 150, 200 / 1200 characters). Never served to students; the AI service reads it on the server. Saving refreshes the AI's cached facts at once (`lib/factsVersion.js`) |
@@ -89,6 +97,8 @@ Versioned: `/api/v1/...`, with `/api/...` kept as an alias.
 No framework and no build step: native ES modules (`<script type="module">`), allowed by the CSP (`script-src 'self'`).
 
 ```
+public/js/nav-history.js, features/pages.js  the classic student site: a hero home page, "Submit routine" and "Dashboard" pages, and modal windows (Notice, Schedule, Routes, Rules, Groups, Complain, Committee, Profile)
+public/css/base.css, components.css, polish.css, utility.css  the classic student design (Inter + Space Grotesk; green on cream by day, black and electric yellow at night). `utility.css` holds the small classes that replace inline style attributes (CSP style-src 'self'). shared/tokens.css gives the committee site the same colours and fonts.
 shared/dom.js     $, esc (escape for innerHTML), safeHref, toast, withBusy, delegateClicks
 public/js/i18n.js + i18n-bn.js   English / Bangla switch for the student site: a dictionary swaps plain text (never HTML), see below
 shared/api.js     createApi({ getToken, onUnauthorized }) -> api(path, { method, body }); throws ApiError
@@ -123,3 +133,9 @@ State lives in small stores (`createStore`); the DOM is a function of the store.
 | CSS classes | kebab-case | `route-card`, `savebar` |
 | `data-action` names | `feature-verb` kebab-case | `notice-post`, `rl-move` |
 | Errors | `AppError` with a user-safe message | `AppError.forbidden("...")` |
+
+## Trusted Types
+`shared/trusted.js` (imported first by both `main.js` files) installs a `default` policy that parses every string headed for `innerHTML` in an inert `<template>`, drops dangerous tags, `on*`/`style`/`srcdoc` attributes and `javascript:`/`data:` URLs, and only allows same-origin script URLs. The CSP says `require-trusted-types-for 'script'; trusted-types default td-parse`. Keep using `esc()`: the policy is the second layer, not a replacement.
+
+## Pictures
+`shared/imageprep.js` opens any picture the browser can (PNG, JPG, WebP, GIF, AVIF, BMP, ICO and more), shrinks it and re-saves it as WebP/JPEG under the size limit, so phone photos and unusual formats upload fine. Used by the committee uploads (`admin/js/upload.js`) and the routine-picture scan. The server still detects the real type from the bytes and scans every file.

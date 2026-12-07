@@ -1,0 +1,37 @@
+name: Weekly ZAP baseline scan
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  zap:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7
+        ports: ["27017:27017"]
+    env:
+      MONGO_URI: mongodb://127.0.0.1:27017/zap
+      SESSION_SECRET: zap-scan-secret-zap-scan-secret-zap-scan-123456
+      SUPERADMIN_PASSWORD: zap-scan-password-123
+      COMMITTEE_PASSWORD: zap-scan-committee-123
+      PORT: "3000"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: nohup npm start > server.log 2>&1 &
+      - run: npx --yes wait-on http://127.0.0.1:3000/health
+      - name: ZAP baseline (passive, no attacks against live systems)
+        uses: zaproxy/action-baseline@v0.12.0
+        with:
+          target: http://127.0.0.1:3000
+          fail_action: false

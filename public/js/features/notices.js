@@ -7,10 +7,11 @@ const SEEN_KEY = "notice_seen_at"; // createdAt of the newest notice this studen
 const empty = `<div class="empty"><i class="ti ti-bell-off"></i><p>No notice</p></div>`;
 
 const seenAt = () => localStorage.getItem(SEEN_KEY) || "";
+const newest = (list) => list.reduce((max, n) => (n.createdAt > max ? n.createdAt : max), "");
 const isUnread = (n) => n.createdAt > seenAt();
 
 const noticeCard = (n, unread) => `<div class="notice-card ${n.important ? "urgent" : ""} ${unread ? "is-new" : ""}">
-  <div class="notice-top"><strong class="notice-title">${n.important ? "&#9888; " : ""}${esc(n.title)}</strong>${unread ? '<span class="new-chip">New</span>' : ""}<span class="notice-when">${esc(fmtDate(n.createdAt))}</span></div>
+  <div class="notice-top"><strong class="notice-title">${n.important ? "&#9888; " : ""}${esc(n.title)}</strong>${n.pinned ? '<span class="new-chip">Pinned</span>' : ""}${unread ? '<span class="new-chip">New</span>' : ""}<span class="notice-when">${esc(fmtDate(n.createdAt))}</span></div>
   <p class="notice-text">${esc(n.content)}</p>
   <div class="notice-foot"><span>By ${esc(n.authorName)}</span></div></div>`;
 
@@ -28,7 +29,7 @@ async function load() {
     const notices = await api("/notices");
     if (!notices.length) return void (box.innerHTML = empty);
     box.innerHTML = notices.map((n) => noticeCard(n, isUnread(n))).join(""); // drawn with the unread marks first...
-    localStorage.setItem(SEEN_KEY, notices[0].createdAt); // ...then everything counts as read
+    localStorage.setItem(SEEN_KEY, newest(notices)); // pinned notices come first, so the newest one is not always the first // ...then everything counts as read
     showBadge(0);
   } catch {
     box.innerHTML = empty;

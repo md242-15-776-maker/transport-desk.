@@ -14,7 +14,7 @@ const canTouch = (u) => u.role !== "superadmin" && u.studentId !== meId() && (is
 const canEditProfile = (u) => isSuperadmin() || (u.studentId !== meId() && u.role === "executive");
 
 const memberRow = (u) => `<tr><td>${esc(u.studentId)}</td><td>${esc(u.name)}</td><td>${esc(u.designation || "")}</td><td><span class="pill">${esc(u.role)}</span></td>
-  <td style="text-align:right">${
+  <td class="ta-right">${
     canEditProfile(u) ? `<button type="button" class="btn quiet sm" data-action="team-profile" data-id="${esc(u.studentId)}">Profile</button> ` : ""
   }${
     canTouch(u)
@@ -27,7 +27,7 @@ async function renderReadOnly(box) {
   const members = await api("/auth/team");
   box.innerHTML = `
     <h2>Committee team</h2><p class="sub">Who is on the committee. Only Admins and the Superadmin can appoint, edit or remove people.</p>
-    <div class="card"><h3>Current team</h3><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Name</th><th>Title</th><th>Role</th></tr></thead>
+    <div class="card"><h3>Current team</h3><div class="scroll-x"><table class="tbl"><thead><tr><th>Name</th><th>Title</th><th>Role</th></tr></thead>
       <tbody>${members.map((m) => `<tr><td>${esc(m.name)}</td><td>${esc(m.title)}</td><td><span class="pill">${esc(m.role)}</span></td></tr>`).join("")}</tbody></table></div></div>`;
 }
 
@@ -53,9 +53,9 @@ export async function render(box) {
       <div><label for="tPw">Admin's own password</label><input id="tPw" type="text" autocomplete="off" maxlength="128" placeholder="Admins only, at least 8 characters" /></div></div>
       <div class="two"><div><label for="tTitle">Committee title <span class="hint">(optional)</span></label><input id="tTitle" maxlength="40" autocomplete="off" placeholder="e.g. President, Advisor, G.S, Admin Panel" /></div><div></div></div>
       <p class="hint">Executives sign in with their Student ID and the one committee password (nothing to set here). Admins get a password of their own. Tell people their password privately.</p>
-      <button type="button" class="btn primary" style="margin-top:12px" data-action="team-appoint">Appoint</button></div>
-    <div class="card"><h3>Current team</h3><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>ID</th><th>Name</th><th>Title</th><th>Role</th><th><span class="sr-only">Actions</span></th></tr></thead>
-      <tbody>${members.length ? members.map(memberRow).join("") : `<tr><td colspan="5" class="hint" style="padding:18px 8px">No one else is on the committee yet. Use "Appoint someone" above.</td></tr>`}</tbody></table></div></div>`;
+      <button type="button" class="btn primary mt-m" data-action="team-appoint">Appoint</button></div>
+    <div class="card"><h3>Current team</h3><div class="scroll-x"><table class="tbl"><thead><tr><th>ID</th><th>Name</th><th>Title</th><th>Role</th><th><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody>${members.length ? members.map(memberRow).join("") : `<tr><td colspan="5" class="hint pad-cell">No one else is on the committee yet. Use "Appoint someone" above.</td></tr>`}</tbody></table></div></div>`;
 }
 
 const run = (el, job, successMessage) =>

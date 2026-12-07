@@ -20,6 +20,9 @@ const NoticeSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    pinned: { type: Boolean, default: false },
+    publishAt: { type: Date, default: null }, // hidden from students until this moment
+    expiresAt: { type: Date, default: null }, // hidden from students after this moment
   },
   { timestamps: true }
 );

@@ -55,8 +55,8 @@ let dummy = null;
 const dummyHash = async () => dummy || (dummy = await hashPassword(crypto.randomBytes(8).toString("hex")));
 
 /* ---------- tokens ---------- */
-function signToken(user) {
-  const payload = { sid: user.studentId, tv: user.tokenVersion || 0, exp: Date.now() + config.auth.tokenTtlMs };
+/** payload: { sid, tv, jti, k: "s"|"a", exp } */
+function signToken(payload) {
   const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
   const sig = crypto.createHmac("sha256", getSecret()).update(body).digest("base64url");
   return `${body}.${sig}`;
@@ -85,4 +85,6 @@ function verifyToken(token) {
   }
 }
 
-module.exports = { hashPassword, verifyPassword, dummyHash, passwordProblem, signToken, verifyToken };
+const sha256 = (s) => crypto.createHash("sha256").update(s).digest("hex");
+
+module.exports = { sha256, getSecret, hashPassword, verifyPassword, dummyHash, passwordProblem, signToken, verifyToken };

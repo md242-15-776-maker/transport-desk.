@@ -23,7 +23,7 @@ function draw(box = $("#view-groups")) {
           ? groups
               .map(
                 (g, i) => `<div class="stop">
-          <div class="ed-row" style="margin:0">
+          <div class="ed-row m-0">
             <input class="grow" ${bind("gr", `groups.${i}.name`)} value="${esc(g.name)}" maxlength="60" placeholder="Group name, e.g. Tongi Bus Group" aria-label="Group name" />
             <button type="button" class="btn quiet sm" data-action="gr-move" data-dir="-1" data-i="${i}" aria-label="Move up" ${i === 0 ? "disabled" : ""}>↑</button>
             <button type="button" class="btn quiet sm" data-action="gr-move" data-dir="1" data-i="${i}" aria-label="Move down" ${i === groups.length - 1 ? "disabled" : ""}>↓</button>

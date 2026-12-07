@@ -5,6 +5,15 @@ const content = require("../services/content.service");
 
 router.get("/", asyncHandler(async (req, res) => res.json(await content.listNotices())));
 
+// Staff only: includes scheduled and expired notices (students only ever get GET /).
+router.get("/all", requireStaff, asyncHandler(async (req, res) => res.json(await content.listAllNotices())));
+
+router.patch(
+  "/:id/pin",
+  requireStaff,
+  asyncHandler(async (req, res) => res.json(await content.pinNotice(req.params.id, req.body && req.body.pinned)))
+);
+
 router.post(
   "/",
   requireStaff,

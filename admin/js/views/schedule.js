@@ -1,5 +1,5 @@
 /** Bus schedule editor: regions, routes, bus times, map pins. */
-import { $, esc, isHex, toast, withBusy } from "/shared/dom.js";
+import { $, esc, fmtDate, isHex, toast, withBusy } from "/shared/dom.js";
 import { api } from "../state.js";
 import { createEditor, bind, saveBar } from "../editor.js";
 
@@ -21,6 +21,7 @@ const editor = createEditor({
   bindRoot: (s) => s.draft.regions[s.index],
 });
 
+let versions = [];
 const region = () => editor.draft.regions[editor.index];
 const section = (el) => region()[el.dataset.key];
 
@@ -30,8 +31,8 @@ function routesEditor(routes, key) {
       const base = `${key}.${ri}`;
       const stops = (r.stops || [])
         .map(
-          (s, si) => `<div class="stop"><div class="ed-row" style="margin:0">
-            <input style="width:120px" ${bind("sch", `${base}.stops.${si}.time`)} value="${esc(s.time)}" maxlength="20" placeholder="07:00 AM" aria-label="Time" />
+          (s, si) => `<div class="stop"><div class="ed-row m-0">
+            <input class="w-120" ${bind("sch", `${base}.stops.${si}.time`)} value="${esc(s.time)}" maxlength="20" placeholder="07:00 AM" aria-label="Time" />
             <input class="grow" ${bind("sch", `${base}.stops.${si}.note`)} value="${esc(s.note)}" maxlength="120" placeholder="Note (optional)" aria-label="Note" />
             <button type="button" class="btn danger sm" data-action="sch-del-stop" data-key="${key}" data-r="${ri}" data-s="${si}" aria-label="Remove stop">✕</button></div>
             <input ${bind("sch", `${base}.stops.${si}.mapUrl`)} value="${esc(s.mapUrl)}" maxlength="600" placeholder="Google Maps pin link (optional)" aria-label="Map link" /></div>`
@@ -64,11 +65,14 @@ function draw(box = $("#view-schedule")) {
       <label>Note shown under the schedule (NB)</label><textarea rows="3" ${bind("sch", "noticeNote")} maxlength="600">${esc(r.noticeNote)}</textarea></div>
     <div class="card"><h3>Saturday – Thursday</h3>${routesEditor(r.satThuRoutes, "satThuRoutes")}</div>
     <div class="card"><h3>Friday</h3>${routesEditor(r.fridayRoutes, "fridayRoutes")}</div>
+    <div class="card"><h3>Version history</h3><p class="hint">Every save is kept (the latest 20). Restore one to roll back a mistake; students see it straight away.</p>
+      ${versions.length ? `<ul class="devices">${versions.map((v, i) => `<li><span>${esc(fmtDate(v.at))} <span class="hint">by ${esc(v.savedBy || "unknown")} · ${esc(v.regions)} region(s), ${esc(v.routes)} route(s)${v.note ? " · " + esc(v.note) : ""}</span></span>${i === 0 ? '<span class="pill">current</span>' : `<button type="button" class="btn quiet sm" data-action="sch-restore" data-id="${esc(v.id)}">Restore</button>`}</li>`).join("")}</ul>` : `<p class="hint">No saved versions yet.</p>`}</div>
     ${saveBar("sch", "sch-save", editor.store.get().dirty)}`;
 }
 
 export async function render(box) {
   await editor.open();
+  versions = await api("/schedule/versions").catch(() => []);
   editor.setIndex(Math.min(editor.index, editor.draft.regions.length - 1));
   draw(box);
 }
@@ -104,11 +108,27 @@ export const actions = {
   "sch-add-stop": (el) => change(() => section(el)[Number(el.dataset.r)].stops.push({ time: "08:00 AM", note: "", mapUrl: "" })),
   "sch-del-stop": (el) => change(() => section(el)[Number(el.dataset.r)].stops.splice(Number(el.dataset.s), 1)),
 
+  "sch-restore": (el) =>
+    confirm("Restore this version? Unsaved edits on this page will be lost.") &&
+    withBusy(el, async () => {
+      try {
+        await api("/schedule/versions/" + encodeURIComponent(el.dataset.id) + "/restore", { method: "POST" });
+        toast("Earlier version restored.", "ok");
+        await editor.open();
+        versions = await api("/schedule/versions").catch(() => []);
+        editor.setIndex(0);
+        draw();
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }),
+
   "sch-save": (el) =>
     withBusy(el, async () => {
       try {
         await editor.commit();
         editor.setIndex(Math.min(editor.index, editor.draft.regions.length - 1));
+        versions = await api("/schedule/versions").catch(() => versions);
         draw();
         toast("Schedule saved. Students can see it now.", "ok");
       } catch (err) {

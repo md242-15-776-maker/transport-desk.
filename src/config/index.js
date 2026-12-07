@@ -66,6 +66,24 @@ const config = {
     return num(env.AI_DAILY_LIMIT, 3000);
   },
 
+  /** Owner alerts (S15). All optional; with none set, alerts only go to the log. */
+  alerts: {
+    get telegramToken() {
+      return env.ALERT_TELEGRAM_TOKEN || "";
+    },
+    get telegramChat() {
+      return env.ALERT_TELEGRAM_CHAT || "";
+    },
+    get webhookUrl() {
+      return /^https:///.test(env.ALERT_WEBHOOK_URL || "") ? env.ALERT_WEBHOOK_URL : "";
+    },
+  },
+
+  /** Where rate-limit counters live: "memory" (default, fine for one copy of each server) or "mongo" (several copies). */
+  get rateStore() {
+    return env.RATE_STORE === "mongo" ? "mongo" : "memory";
+  },
+
   get publicHost() {
     return env.PUBLIC_HOST || "";
   },
@@ -86,7 +104,11 @@ const config = {
     },
     routinePer10Min: 300,
     complaintsPerHour: 20,
+    trackPer10Min: 60, // tracking-code lookups per IP (the code has 50 bits; this stops guessing)
     questionsPerHour: 40,
+    get scanPerHour() {
+      return num(env.SCAN_PER_HOUR, 12); // class-routine pictures read by the AI per IP per hour (each costs more than a chat answer)
+    },
     aiPerHour: 60, // AI answers per IP per hour
     aiPerDayPerIp: 150, // and per IP per day, so a few addresses cannot use up the whole site's daily allowance
     get apiPerMinutePublic() {
@@ -98,9 +120,23 @@ const config = {
   },
 
   auth: {
-    tokenTtlMs: 10 * 60 * 60 * 1000, // a signed-in device is remembered for 10 hours (the token lives in the browser's storage)
+    studentTtlMs: 30 * 24 * 60 * 60 * 1000, // a student stays signed in on their phone for 30 days
+    staffAbsoluteMs: 10 * 60 * 60 * 1000, // committee sessions end after 10 hours...
+    staffIdleMs: 30 * 60 * 1000, // ...or after 30 minutes without a request
     maxFailedLogins: 5,
     lockMs: 15 * 60 * 1000,
+    /** Authorization: Bearer is accepted only in tests (or when explicitly enabled). Browsers use httpOnly cookies. */
+    get allowBearer() {
+      return env.NODE_ENV === "test" || env.ALLOW_BEARER_AUTH === "1";
+    },
+    /** Admins and the Superadmin must use two-step sign-in (on by default in production). */
+    get require2fa() {
+      return env.REQUIRE_2FA ? env.REQUIRE_2FA === "1" : env.NODE_ENV === "production";
+    },
+    /** Key that encrypts 2FA secrets at rest. Falls back to a key derived from SESSION_SECRET. */
+    get totpKey() {
+      return env.TOTP_ENC_KEY || "";
+    },
   },
 };
 

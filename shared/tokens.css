@@ -1,0 +1,91 @@
+/* Design tokens for the committee site (the classic Transport Desk look): green on cream by day, black with electric yellow at night.
+   Every text/background pair is checked by scripts/contrast.js (WCAG AA). */
+:root {
+  --paper: #f5f2e9;
+  --paper-2: #ece7d8;
+  --card: #ffffff;
+  --ink: #16231d;
+  --ink-2: #5d6861;
+  --rule: #cdc6b2;
+  --green: #1f5c3d;
+  --on-green: #ffffff;
+  --brass: #2f9160;
+  --brass-ink: #1f7048; /* brass that is dark enough for small text */
+  --oxblood: #b23a2e;
+  --on-danger: #ffffff;
+  --link: #1f7048;
+  --ok: #2f6f4e;
+  --focus: #2f9160;
+  --shadow: 0 1px 0 rgb(28 27 24 / 6%), 0 6px 18px -10px rgb(28 27 24 / 28%);
+
+  --font-display: "Space Grotesk", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* type scale 1.25 */
+  --t-12: 0.75rem;
+  --t-14: 0.875rem;
+  --t-16: 1rem;
+  --t-20: 1.25rem;
+  --t-25: 1.5625rem;
+  --t-31: 1.9375rem;
+  --t-39: 2.4375rem;
+  --t-49: 3.0625rem;
+
+  /* 4px grid */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+
+  --r-1: 8px;
+  --r-2: 12px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 180ms;
+}
+
+[data-theme="dark"] {
+  --paper: #080808;
+  --paper-2: #161616;
+  --card: #161616;
+  --ink: #ffffff;
+  --ink-2: #a0a0a0;
+  --rule: #303030;
+  --green: #f5e400;
+  --on-green: #080808;
+  --brass: #f5e400;
+  --brass-ink: #f5e400;
+  --oxblood: #ff6a58;
+  --on-danger: #080808;
+  --link: #f5e400;
+  --ok: #34d165;
+  --focus: #f5e400;
+  --shadow: 0 1px 0 rgb(0 0 0 / 40%), 0 8px 22px -12px rgb(0 0 0 / 70%);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #080808;
+    --paper-2: #161616;
+    --card: #161616;
+    --ink: #ffffff;
+    --ink-2: #a0a0a0;
+    --rule: #303030;
+    --green: #f5e400;
+    --on-green: #080808;
+    --brass: #f5e400;
+    --brass-ink: #f5e400;
+    --oxblood: #ff6a58;
+  --on-danger: #080808;
+  --link: #f5e400;
+    --ok: #34d165;
+    --focus: #f5e400;
+    --shadow: 0 1px 0 rgb(0 0 0 / 40%), 0 8px 22px -12px rgb(0 0 0 / 70%);
+    color-scheme: dark;
+  }
+}

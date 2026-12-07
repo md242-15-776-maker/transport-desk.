@@ -2,6 +2,7 @@ import { $, esc, withBusy } from "/shared/dom.js";
 import { api, session, hooks } from "../state.js";
 import { profileCard, actions as profileActions } from "./profile.js";
 import { passwordInput } from "../pwfield.js";
+import * as security from "./security.js";
 
 /** `keepOut`: the committee password is a different password from the person's own sign-in one, so browsers must not fill or save it as their login. */
 const passwordFields = (prefix, currentLabel, keepOut = false) => `
@@ -22,13 +23,13 @@ export async function render(box) {
         ? `<div class="card"><h3>Committee password (Executives)</h3>
       <p class="hint">Executives sign in with their own ID and this one password. Changing it signs every Executive out, so tell them the new one privately. Admins are not affected: they have a password of their own.</p>
       ${passwordFields("cp", `Your sign-in password (${isSuper ? "096" : "your own"})`, true)}
-      <button type="button" class="btn primary" style="margin-top:14px" data-action="account-committee-password">Change committee password</button>
+      <button type="button" class="btn primary mt-l" data-action="account-committee-password">Change committee password</button>
       <p id="cpMsg" class="msg" role="status"></p></div>
     <form class="card" id="spForm" method="post" action="#" autocomplete="on"><h3>My password</h3>
       <p class="hint">Only you use this one (ID ${esc(u.studentId)}). After it is updated your browser will offer to save the new password.</p>
       <input class="sr-only" type="text" name="username" autocomplete="username" value="${esc(u.studentId)}" readonly tabindex="-1" aria-hidden="true" />
       ${passwordFields("sp", "Current password")}
-      <button type="submit" class="btn quiet" style="margin-top:14px" id="spBtn">Update my password</button>
+      <button type="submit" class="btn quiet mt-l" id="spBtn">Update my password</button>
       <p id="spMsg" class="msg" role="status"></p></form>`
         : `<div class="card"><h3>Password</h3><p class="hint">Executives share one committee password. Only an Admin or the Superadmin can change it. If it stops working, ask an Admin.</p><p id="cpMsg" class="msg" role="status"></p></div>`
     }
@@ -36,10 +37,13 @@ export async function render(box) {
       isSuper
         ? ""
         : `<div class="card"><h3>Leave the committee</h3><p class="hint">You become a normal student again and lose access to this site. An Admin or the Superadmin can appoint you again later.</p>
-      <button type="button" class="btn danger" style="margin-top:10px" data-action="account-leave">Leave the committee</button></div>`
+      <button type="button" class="btn danger mt-s" data-action="account-leave">Leave the committee</button></div>`
     }
+    ${security.cardHtml()}
     <div class="card"><h3>Sign out</h3><p class="hint">Signing out also ends this session on the server, on every device.</p>
-      <button type="button" class="btn danger" style="margin-top:10px" data-action="signout">Sign out everywhere</button></div>`;
+      <button type="button" class="btn danger mt-s" data-action="signout">Sign out everywhere</button></div>`;
+
+  security.load().catch(() => {});
 
   // A real form submit (handled here, no page reload) is what makes browsers offer to save / update the password.
   const form = $("#spForm", box);
@@ -57,7 +61,7 @@ function changePassword(el, { path, prefix, msgId, success, remember = false }) 
     try {
       const newPassword = $(`#${prefix}New`).value;
       const data = await api(path, { method: "POST", body: { currentPassword: $(`#${prefix}Old`).value, newPassword } });
-      session.signIn(data.token, session.user()); // the old token was just revoked; keep working with the new one
+      session.signIn(session.user()); // the server replaced the session cookie; keep working
       // Ask the browser to save the NEW personal password (only for the person's own sign-in password, never the shared committee one).
       if (remember && window.PasswordCredential && navigator.credentials)
         navigator.credentials.store(new window.PasswordCredential({ id: session.user().studentId, password: newPassword, name: session.user().name })).catch(() => {});
@@ -73,6 +77,7 @@ function changePassword(el, { path, prefix, msgId, success, remember = false }) 
 
 export const actions = {
   ...profileActions,
+  ...security.actions,
 
   "account-leave": (el) =>
     confirm("Leave the committee? You will lose access to this site.") &&

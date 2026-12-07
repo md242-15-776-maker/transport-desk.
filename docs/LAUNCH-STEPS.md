@@ -72,3 +72,19 @@ Rotate any secret that ever appeared in git history (the old Atlas database pass
 ## 8. Optional
 - Cloudflare in front of the domain (free DNS, HTTPS, caching, DDoS protection).
 - Sentry error tracking (create a project, give the DSN to Claude to wire in).
+
+## 9. Security v2 setup (do this before you go live with the new version)
+**Two-step sign-in (Admins and Superadmin).** It turns on by itself in production. The first time each of you signs in on the committee site you are shown a setup key: type it into an authenticator app (Google Authenticator, Microsoft Authenticator, Aegis), enter the 6-digit code, and **save the 10 recovery codes** somewhere safe (they are shown once). Lost phone? The Superadmin resets an Admin from the console; if the Superadmin loses theirs, run `npm run twofa:reset -- 096` on your own computer (it needs `MONGO_URI`).
+Set `TOTP_ENC_KEY` (32+ random characters) on BOTH services. Local testing: `REQUIRE_2FA=0` (the default outside production).
+
+**Two Atlas database users (least privilege).** In Atlas > Database Access create:
+- `td_admin`: role *Read and write to any database* (or `readWrite` on `transport-desk`). Used by the **committee** service in `MONGO_URI`.
+- `td_public`: *Custom role* on `transport-desk`: `find` on all collections, plus `insert`, `update`, `remove` ONLY on `studentaccounts`, `studentsessions`, `students`, `complaints`, `cspreports`, `ratelimits`. Used by the **student** service in `MONGO_URI`.
+Start the committee service first on a brand-new database (it creates the indexes and the owner account). The student service never creates accounts, indexes or staff data, so even a full break-in on it cannot touch staff records.
+If you scale a service to several copies, set `RATE_STORE=mongo` on it.
+
+**Backups.** Atlas > Backup: turn on *Continuous Cloud Backup* (paid tiers) or at least scheduled snapshots. **Once a month do a restore drill:** restore the latest snapshot into a scratch cluster, then run `npm run restore:drill -- "<scratch connection string>"`. It must print "Restore drill passed". Write the date down.
+
+**Alerts on your phone (optional, free).** Telegram: talk to @BotFather, create a bot, copy the token into `ALERT_TELEGRAM_TOKEN`; send your bot a message, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` to read your chat id for `ALERT_TELEGRAM_CHAT`. Or set `ALERT_WEBHOOK_URL` (Discord/Slack/ntfy). You are told about lockout bursts, any server error, CSP spikes, the AI limit and the database going down, at most once per 10 minutes per kind.
+
+**Before every release:** `npm run check` (lint, tests, `npm audit`, secret scan) and `npm run pack` for a zip that is safe to share (it never contains `.env`).

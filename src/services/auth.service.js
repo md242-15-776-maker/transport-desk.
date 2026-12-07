@@ -1,4 +1,5 @@
 /** Accounts, sign-in, sessions and committee management. Throws AppError; knows nothing about HTTP. */
+const { trusted } = require("../lib/mongooseSetup");
 const User = require("../models/User");
 const Setting = require("../models/Setting");
 const AppError = require("../errors/AppError");
@@ -12,14 +13,25 @@ const Rules = require("../models/Rules");
 const Groups = require("../models/Groups");
 const Knowledge = require("../models/Knowledge");
 const Question = require("../models/Question");
-const { hashPassword, verifyPassword, dummyHash, passwordProblem, signToken } = require("../lib/crypto");
+const { hashPassword, verifyPassword, dummyHash, passwordProblem } = require("../lib/crypto");
+const StudentAccount = require("../models/StudentAccount");
+const sessions = require("./session.service");
+const audit = require("./audit.service");
+const twofa = require("./twofa.service");
 const factsVersion = require("../lib/factsVersion");
 
 const { maxFailedLogins: MAX_FAILED, lockMs: LOCK_MS } = config.auth;
 const isStaff = (user) => STAFF_ROLES.includes(user.role);
 const publicUser = (u) => ({ studentId: u.studentId, name: u.name, role: u.role });
-const session = (u) => ({ token: signToken(u), user: publicUser(u) });
-const lockAccount = (studentId) => User.updateOne({ studentId }, { $set: { lockUntil: new Date(Date.now() + LOCK_MS) } });
+/** Result of a successful credential check: the route turns it into a session cookie. */
+const signedIn = (account, kind, extra = {}) => ({ account, kind, user: publicUser(account), ...extra });
+const lockAccount = async (studentId) => {
+  const u = await User.findOneAndUpdate({ studentId }, { $set: { lockUntil: new Date(Date.now() + LOCK_MS) } });
+  if (u) {
+    audit.record({ actor: { studentId, role: u.role }, action: "account-locked", target: studentId, status: 429 });
+    require("../lib/alerts").count("lockouts", { threshold: 5, windowMs: 3600 * 1000, message: "several committee accounts were locked after wrong passwords" });
+  }
+};
 
 /* ------------------------------------------------------------------ sign in */
 
@@ -49,17 +61,23 @@ async function signInStaff(user, { password, cleanName }) {
     throw AppError.unauthorized(password ? "Incorrect ID or password." : "This is a staff account. Enter the staff password.", { passwordRequired: true });
   }
 
+  const step = twofa.nextStep(user);
+  if (step) {
+    await User.updateOne({ studentId: id }, { $inc: { failedAttempts: -1 } }); // a correct password is not a failure; only wrong app codes count from here
+    return { twoFactor: step, challenge: twofa.makeChallenge(user) }; // the app code (or enrolment) comes next
+  }
   const set = { failedAttempts: 0, lockUntil: null, ...(cleanName ? { name: cleanName } : {}) };
   await User.updateOne({ studentId: id }, { $set: set });
   user.name = set.name || user.name;
-  return { message: "Welcome back!", ...session(user) };
+  return signedIn(user, "staff", { message: "Welcome back!" });
 }
 
 /** Students: ID + name, no password, no privileges. Atomic upsert, so double taps never collide. */
-async function signInStudent(studentId, cleanName, existed) {
+async function signInStudent(studentId, cleanName) {
   if (!cleanName) throw AppError.badRequest("Student ID and Name are required.");
+  const existed = !!(await StudentAccount.exists({ studentId }));
   const upsert = () =>
-    User.findOneAndUpdate({ studentId }, { $set: { name: cleanName }, $setOnInsert: { role: ROLES.STUDENT } }, { upsert: true, returnDocument: "after", runValidators: true });
+    StudentAccount.findOneAndUpdate({ studentId }, { $set: { name: cleanName } }, { upsert: true, returnDocument: "after", runValidators: true, setDefaultsOnInsert: true });
   let account;
   try {
     account = await upsert();
@@ -67,8 +85,7 @@ async function signInStudent(studentId, cleanName, existed) {
     if (err && err.code === 11000) account = await upsert(); // lost the insert race: the record exists now
     else throw err;
   }
-  if (isStaff(account)) throw AppError.unauthorized("This is a staff account. Enter the staff password.", { passwordRequired: true });
-  return { created: !existed, message: existed ? "Profile updated!" : "Profile created!", ...session(account) };
+  return signedIn(account, "student", { created: !existed, message: existed ? "Profile updated!" : "Profile created!" });
 }
 
 /**
@@ -84,19 +101,29 @@ async function login({ studentId, name, password, console: fromConsole }, mode) 
     throw AppError.forbidden("Committee members sign in on the admin site.", { adminUrl: config.adminUrl });
   }
   if (user && isStaff(user)) return signInStaff(user, { password, cleanName });
+  // (a leftover role=student record from before accounts were split is ignored: students live in StudentAccount)
 
   if (!user && typeof password === "string" && password.length <= 128) await verifyPassword(password, await dummyHash()); // no timing leak
   // The committee console never signs students in (and never creates accounts): same answer as a wrong password, so nobody can tell
   // whether an ID exists. `console: true` is only a request to be treated that way, it grants nothing (local "full" mode serves both sites).
   if (mode === "admin" || fromConsole === true) throw AppError.unauthorized("Incorrect ID or password.", { passwordRequired: true });
-  return signInStudent(id, cleanName, !!user);
+  return signInStudent(id, cleanName);
 }
 
 /* ------------------------------------------------------------------ sessions & passwords */
 
-async function logout(user) {
-  user.tokenVersion = (user.tokenVersion || 0) + 1; // kills every token this account has
-  await user.save();
+/** Ends THIS device's session only. "Sign out everywhere" is signOutEverywhere(). */
+async function logout(session) {
+  await sessions.revokeOneHash(session.kind, session.jtiHash);
+}
+
+/** Ends every session of the person (all devices). Staff tokens are also invalidated through tokenVersion. */
+async function signOutEverywhere(user, kind) {
+  if (kind === "staff") {
+    user.tokenVersion = (user.tokenVersion || 0) + 1;
+    await user.save();
+  }
+  await sessions.revokeAll(kind, user.studentId);
 }
 
 /** Own password of an Admin or the Superadmin. */
@@ -107,7 +134,8 @@ async function changePassword(user, { currentPassword, newPassword }) {
   user.passwordHash = await hashPassword(newPassword);
   user.tokenVersion = (user.tokenVersion || 0) + 1;
   await user.save();
-  return signToken(user);
+  await sessions.revokeAll("staff", user.studentId);
+  return signedIn(user, "staff");
 }
 
 /* ------------------------------------------------------------------ committee */
@@ -134,7 +162,8 @@ async function appointStaff(actor, { targetStudentId, targetName, targetRole, in
   }
 
   const name = str(targetName, 60);
-  if (!target) target = new User({ studentId: id, name: name || "New Member", role: targetRole });
+  const student = !target ? await StudentAccount.findOne({ studentId: id }).lean() : null; // a student being appointed keeps the name they signed in with
+  if (!target) target = new User({ studentId: id, name: name || (student && student.name) || "New Member", role: targetRole });
   else {
     target.role = targetRole;
     if (name) target.name = name;
@@ -145,6 +174,8 @@ async function appointStaff(actor, { targetStudentId, targetName, targetRole, in
   target.lockUntil = null;
   target.tokenVersion = (target.tokenVersion || 0) + 1;
   await target.save();
+  await sessions.revokeAll("staff", id);
+  await sessions.revokeAll("student", id); // they sign in as committee from now on
   factsVersion.bump(); // the AI helper answers "who is the G.S" from the committee list
   return { message: `${target.name} is now ${targetRole}.`, user: publicUser(target) };
 }
@@ -173,11 +204,10 @@ async function removeStaff(actor, targetStudentId) {
   }
 
   const name = target.name;
-  target.role = ROLES.STUDENT;
-  target.passwordHash = null;
-  target.designation = target.whatsapp = target.instagram = target.facebook = target.photo = "";
-  target.tokenVersion = (target.tokenVersion || 0) + 1;
-  await target.save();
+  // Back to a plain student: the staff record is deleted (staff and students never share a collection) and a student account is kept.
+  await StudentAccount.updateOne({ studentId: target.studentId }, { $set: { name } }, { upsert: true, setDefaultsOnInsert: true });
+  await User.deleteOne({ studentId: target.studentId });
+  await sessions.revokeAll("staff", target.studentId);
   factsVersion.bump();
   return leaving ? "You left the committee." : `${name} was removed from the committee.`;
 }
@@ -240,11 +270,11 @@ async function updateProfile(actor, body = {}) {
 }
 
 const listStaff = () =>
-  User.find({ role: { $in: STAFF_ROLES } }, "studentId name role isPermanentSuperAdmin designation whatsapp instagram facebook photo createdAt").sort({ createdAt: 1 });
+  User.find({ role: trusted({ $in: STAFF_ROLES }) }, "studentId name role isPermanentSuperAdmin designation whatsapp instagram facebook photo createdAt").sort({ createdAt: 1 });
 
 /** Read-only team list for any staff member: name, committee title, website role and picture. No IDs, no Superadmin. */
 async function teamView() {
-  const users = await User.find({ role: { $in: [ROLES.ADMIN, ROLES.EXECUTIVE] } }, "name role designation photo createdAt").sort({ createdAt: 1 }).lean();
+  const users = await User.find({ role: trusted({ $in: [ROLES.ADMIN, ROLES.EXECUTIVE] }) }, "name role designation photo createdAt").sort({ createdAt: 1 }).lean();
   return users.map((u) => ({ name: u.name, role: u.role, title: u.designation || DEFAULT_TITLE[u.role], photo: photoUrl(u.photo) }));
 }
 
@@ -259,7 +289,7 @@ const DEFAULT_TITLE = { admin: "Admin", executive: "Executive" };
 const LEADER_RANK = { president: 0, gs: 1, generalsecretary: 1, advisor: 2 }; // listed in this order: President, G.S, Advisor
 const leaderRank = (title) => LEADER_RANK[String(title || "").toLowerCase().replace(/[^a-z]/g, "")];
 async function committee() {
-  const users = await User.find({ role: { $in: [ROLES.ADMIN, ROLES.EXECUTIVE] } }, "name role designation whatsapp instagram facebook photo createdAt").sort({ createdAt: 1 }).lean();
+  const users = await User.find({ role: trusted({ $in: [ROLES.ADMIN, ROLES.EXECUTIVE] }) }, "name role designation whatsapp instagram facebook photo createdAt").sort({ createdAt: 1 }).lean();
   const people = users.map((u) => {
     const title = u.designation || DEFAULT_TITLE[u.role];
     const rank = leaderRank(title);
@@ -287,9 +317,9 @@ async function changeCommitteePassword(actor, { currentPassword, newPassword }) 
   const problem = passwordProblem(newPassword);
   if (problem) throw AppError.badRequest(problem);
   await Setting.findOneAndUpdate({}, { $set: { committeePasswordHash: await hashPassword(newPassword), committeePasswordUpdatedBy: attribution(actor) } }, { upsert: true });
+  const execs = await User.find({ role: ROLES.EXECUTIVE }, "studentId").lean();
   await User.updateMany({ role: ROLES.EXECUTIVE }, { $inc: { tokenVersion: 1 }, $set: { failedAttempts: 0, lockUntil: null } }); // the Executives' sessions end; Admins have their own passwords
-  const fresh = await User.findOne({ studentId: actor.studentId });
-  return signToken(fresh);
+  await Promise.all(execs.map((e) => sessions.revokeAll("staff", e.studentId)));
 }
 
 /* ------------------------------------------------------------------ bootstrap */
@@ -345,11 +375,14 @@ async function ensureSuperadmin() {
 async function hideOwnerName(names) {
   const list = [...new Set(names.filter((n) => typeof n === "string" && n.trim()))];
   if (!list.length) return;
-  const fix = (Model, field) => Model.updateMany({ [field]: { $in: list } }, { $set: { [field]: OWNER_LABEL } });
+  const fix = (Model, field) => Model.updateMany({ [field]: trusted({ $in: list }) }, { $set: { [field]: OWNER_LABEL } });
   await Promise.all([
     fix(Notice, "authorName"), fix(Rules, "updatedBy"), fix(Groups, "updatedBy"), fix(Knowledge, "updatedBy"),
     fix(Question, "answeredBy"), fix(Media, "uploadedBy"), fix(Setting, "committeePasswordUpdatedBy"),
   ]);
 }
 
-module.exports = { login, logout, changePassword, appointStaff, removeStaff, updateProfile, changeCommitteePassword, ensureCommitteePassword, listStaff, teamView, committee, ensureSuperadmin, publicUser };
+/** After the app code was accepted: this is the signed-in result the route turns into a session. */
+const completeTwoFactor = (user) => signedIn(user, "staff", { message: "Welcome back!" });
+
+module.exports = { completeTwoFactor, login, logout, signOutEverywhere, changePassword, appointStaff, removeStaff, updateProfile, changeCommitteePassword, ensureCommitteePassword, listStaff, teamView, committee, ensureSuperadmin, publicUser };

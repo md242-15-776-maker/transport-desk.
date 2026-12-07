@@ -11,14 +11,14 @@ const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const crypto = require("crypto");
 const mongoose = require("mongoose");
-const { MongoMemoryServer } = require("mongodb-memory-server");
+const { startTestDb } = require("./helpers/db");
 
 let mongod, server, base;
 const SUPER = { studentId: "096", password: "Sup3r-Secret-Pass" };
 const COMMITTEE_PW = "committee-shared-pass-2026"; // the ONE password Executives share (Admins and the Superadmin have their own)
 
 async function call(path, { method = "GET", body, token, headers = {}, raw } = {}) {
-  const h = { ...headers };
+  const h = { Origin: base, "X-TD-Request": "1", ...headers };
   if (body !== undefined && !raw) h["Content-Type"] = "application/json";
   if (token) h.Authorization = "Bearer " + token;
   const res = await fetch(base + path, { method, headers: h, body: raw !== undefined ? raw : body !== undefined ? JSON.stringify(body) : undefined });
@@ -38,8 +38,8 @@ const ownPassword = (pw) => /^(admin-pass|first-pass|adm-pass)/.test(pw); // Adm
 const tokenFor = async (body) => (await login(body.password && body.studentId !== SUPER.studentId && !ownPassword(body.password) ? { ...body, password: COMMITTEE_PW } : body)).json.token;
 
 before(async () => {
-  mongod = await MongoMemoryServer.create();
-  await mongoose.connect(mongod.getUri());
+  mongod = await startTestDb();
+  await mongoose.connect(mongod.uri);
   const { createApp } = require("../server");
   const { ensureSuperadmin } = require("../src/services/auth.service");
   await ensureSuperadmin();
@@ -453,7 +453,7 @@ async function withApp(mode, fn, env = {}) {
   const srv = createApp({ mode }).listen(0);
   const b = `http://127.0.0.1:${srv.address().port}`;
   const c = async (path, o = {}) => {
-    const h = { ...(o.headers || {}) };
+    const h = { Origin: b, "X-TD-Request": "1", ...(o.headers || {}) };
     if (o.body !== undefined) h["Content-Type"] = "application/json";
     if (o.token) h.Authorization = "Bearer " + o.token;
     const res = await fetch(b + path, { method: o.method || "GET", headers: h, body: o.body !== undefined ? JSON.stringify(o.body) : undefined });
@@ -989,7 +989,7 @@ test("PASSWORDS: changing the committee password validates it, needs the changer
   const ok = await change(admin, ADMIN_PW, NEW);
   assert.equal(ok.status, 200);
   assert.equal((await call("/api/auth/me", { token: exec })).status, 401, "every Executive is signed out at once");
-  assert.equal((await call("/api/auth/me", { token: ok.json.token })).status, 200, "the Admin stays signed in");
+  assert.equal((await call("/api/auth/me", { token: admin })).status, 200, "the Admin stays signed in (own password, own session)");
   assert.equal((await call("/api/auth/me", { token: superToken })).status, 200, "the Superadmin is never signed out");
   assert.equal((await login({ studentId: "cpd-exec", password: COMMITTEE_PW })).status, 401, "old password stopped working");
   assert.equal((await login({ studentId: "cpd-exec", password: NEW })).status, 200, "new password works for Executives");
@@ -1210,7 +1210,7 @@ test("UPLOAD SCAN: infected or disguised files are refused, nothing is stored, c
   for (const [label, body, type] of bad) {
     const r = await upload(body, { token: superToken, type });
     assert.equal(r.status, 400, label);
-    assert.match((await r.json()).error, /safety check|Only PNG/, label);
+    assert.match((await r.json()).error, /safety check|not a picture|PNG/, label);
   }
   assert.equal(await mongoose.connection.db.collection("media").countDocuments(), before, "nothing refused was stored");
   assert.equal((await upload(jpeg, { token: superToken, type: "image/jpeg" })).status, 201, "a real JPEG is accepted");
@@ -1220,7 +1220,7 @@ test("UPLOAD SCAN: infected or disguised files are refused, nothing is stored, c
 /* ---------------------------------------------------------- image upload */
 const PNG_1PX = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
 const upload = (body, { token, type = "image/png" } = {}) =>
-  fetch(base + "/api/media", { method: "POST", headers: { "Content-Type": type, ...(token ? { Authorization: "Bearer " + token } : {}) }, body });
+  fetch(base + "/api/media", { method: "POST", headers: { Origin: base, "X-TD-Request": "1", "Content-Type": type, ...(token ? { Authorization: "Bearer " + token } : {}) }, body });
 
 test("UPLOAD: staff can upload a real image; anonymous and students cannot", async () => {
   assert.equal((await upload(PNG_1PX)).status, 401, "anonymous");
@@ -1277,7 +1277,7 @@ test("UPLOAD: bad ids and the student server (read only)", async () => {
   await withApp("public", async (c) => {
     const view = await fetch(c.base + ok.url);
     assert.equal(view.status, 200, "students can see uploaded pictures");
-    const post = await fetch(c.base + "/api/media", { method: "POST", headers: { "Content-Type": "image/png", Authorization: "Bearer " + superToken }, body: PNG_1PX });
+    const post = await fetch(c.base + "/api/media", { method: "POST", headers: { Origin: c.base, "X-TD-Request": "1", "Content-Type": "image/png", Authorization: "Bearer " + superToken }, body: PNG_1PX });
     assert.equal(post.status, 404, "the student server has no upload route, even with a valid staff token");
   });
 });
@@ -1330,7 +1330,7 @@ test("OWNER NAME: the Superadmin's name appears nowhere (credits, notices, answe
 });
 
 test("BOTS: script clients cannot write, duplicate spam is dropped, one address cannot drain the AI allowance", async () => {
-  const send = (path, body, agent) => fetch(base + path, { method: "POST", headers: { "Content-Type": "application/json", ...(agent === undefined ? {} : { "User-Agent": agent }) }, body: JSON.stringify(body) });
+  const send = (path, body, agent) => fetch(base + path, { method: "POST", headers: { Origin: base, "X-TD-Request": "1", "Content-Type": "application/json", ...(agent === undefined ? {} : { "User-Agent": agent }) }, body: JSON.stringify(body) });
   const routine = { studentId: "bot-test-1", name: "Bot Test", semesterSystem: "tri", station: "Collegate", routine: {} };
 
   // 1. lazy scripts are refused on every write (reads stay open); normal browsers pass
@@ -1456,7 +1456,7 @@ test("AI HELPER: off without a key, no identity sent, bad input refused, provide
     await withApp("public", async (c) => {
       process.env.AI_DAILY_LIMIT = "100";
       ai._reset();
-      const pub = await fetch(c.base + "/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: "when is the first bus?" }) });
+      const pub = await fetch(c.base + "/api/ask", { method: "POST", headers: { Origin: c.base, "X-TD-Request": "1", "Content-Type": "application/json" }, body: JSON.stringify({ question: "when is the first bus?" }) });
       assert.equal(pub.status, 200, "the student site offers it");
       assert.equal((await fetch(c.base + "/api/ask")).status, 404, "only POST on the student site");
     });

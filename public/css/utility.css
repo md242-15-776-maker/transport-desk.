@@ -1,0 +1,30 @@
+/* Small helper classes that replace inline style="" attributes (the CSP allows styles only from this site). */
+.u-tc { text-align: center; }
+.u-tr { text-align: right; }
+.u-b { font-weight: 600; }
+.u-m0 { margin: 0; }
+.u-my8 { margin: 8px 0; }
+.u-fs13 { font-size: 13px; }
+.u-icon-gap { margin-right: 6px; font-size: 1.1em; }
+.u-hero-stats { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.u-hero-stats .btn-solid { display: inline-flex; align-items: center; margin: 0; }
+.u-day { font-weight: 600; min-width: 90px; }
+.u-d0 { animation-delay: 0s; }
+.u-d1 { animation-delay: .4s; }
+.u-d2 { animation-delay: .8s; }
+.u-d3 { animation-delay: 1.2s; }
+.unmatched[hidden] { display: none; }
+
+/* Complaint receipt and tracking */
+.receipt { margin: 14px 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--signal-dim); }
+.receipt-code { font: 700 1.6rem/1.2 "IBM Plex Mono", ui-monospace, monospace; letter-spacing: .08em; margin: 6px 0 10px; color: var(--text); user-select: all; }
+.rule-line { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
+.sub-h { font-size: 1rem; margin: 0 0 8px; }
+.track-result { margin-top: 12px; }
+.track-card { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.chip-status { display: inline-block; font-weight: 700; font-size: .8rem; padding: 3px 10px; border-radius: 99px; background: var(--signal-dim); color: var(--signal-text); border: 1px solid var(--signal); }
+.track-card .label { font-weight: 700; margin: 8px 0 2px; }
+
+/* "Fill it from a picture" on the routine page */
+.scan-box { border: 1px dashed var(--line-dark); border-radius: 12px; padding: 12px 14px; margin: 0 0 14px; }
+.scan-box .sub-h { display: flex; align-items: center; gap: 6px; }

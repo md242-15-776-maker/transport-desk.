@@ -35,6 +35,15 @@ const UserSchema = new mongoose.Schema(
     // Bumped on password/role changes so older session tokens stop working.
     tokenVersion: { type: Number, default: 0 },
     failedAttempts: { type: Number, default: 0 },
+    // Two-step sign-in (TOTP). The secret is stored encrypted; recovery codes only as hashes. Never serialised.
+    totp: {
+      enabled: { type: Boolean, default: false },
+      secretEnc: { type: String, default: null },
+      pendingEnc: { type: String, default: null }, // secret shown during enrolment, not active until a code is confirmed
+      lastStep: { type: Number, default: 0 }, // replay protection: a time step can be used once
+      recovery: { type: [String], default: [] },
+      enrolledAt: { type: Date, default: null },
+    },
     lockUntil: { type: Date, default: null },
   },
   {
@@ -46,6 +55,7 @@ const UserSchema = new mongoose.Schema(
         delete ret.tokenVersion;
         delete ret.failedAttempts;
         delete ret.lockUntil;
+        delete ret.totp;
         delete ret.__v;
         return ret;
       },

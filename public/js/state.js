@@ -3,12 +3,15 @@ import { createSessionStore } from "/shared/store.js";
 import { createApi } from "/shared/api.js";
 import { toast } from "/shared/dom.js";
 
-localStorage.removeItem("transport_user"); // legacy key from the old client-trusted login: never read
+// Older versions kept the sign-in token in localStorage. Remove it so nothing secret is left in the browser (S1).
+localStorage.removeItem("transport_user");
+localStorage.removeItem("transport_session");
 
-export const session = createSessionStore("transport_session");
+export const session = createSessionStore("td_user");
 
 export const api = createApi({
-  getToken: () => session.token(),
+  app: "student",
+  hadSession: () => session.isSignedIn(),
   onUnauthorized: () => {
     session.signOut();
     toast("Your session ended. Please log in again.", "err");

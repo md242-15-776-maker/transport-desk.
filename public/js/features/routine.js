@@ -2,6 +2,7 @@
 import { $, toast, withBusy } from "/shared/dom.js";
 import { api, ID_PATTERN } from "../state.js";
 import { DAYS, GOING_BUSES, COMING_BUSES } from "../buses.js";
+import { prepareImage } from "/shared/imageprep.js";
 
 const options = (buses) => buses.map(([value, label]) => `<option value="${value}">${label}</option>`).join("");
 
@@ -11,7 +12,7 @@ function buildDayRows() {
     const row = document.createElement("div");
     row.className = "day-row";
     row.innerHTML = `
-      <label style="font-weight:600;min-width:90px;" for="going-${day}">${day}</label>
+      <label class="u-day" for="going-${day}">${day}</label>
       <div><select id="going-${day}" aria-label="${day} going bus">${options(GOING_BUSES)}</select></div>
       <div><select id="coming-${day}" aria-label="${day} coming bus">${options(COMING_BUSES)}</select></div>
       <label class="skip-label"><input type="checkbox" id="skip-${day}" /> No class</label>`;
@@ -28,7 +29,40 @@ function buildDayRows() {
 const readRoutine = () =>
   Object.fromEntries(DAYS.map((day) => [day, $(`#skip-${day}`).checked ? null : { first: $(`#going-${day}`).value, last: $(`#coming-${day}`).value }]));
 
+/** Reads a class-routine picture on the server (AI) and fills the week with the suggested buses. Nothing is saved until "Save routine". */
+async function scanPicture(file) {
+  const status = $("#scanStatus");
+  const say = (text, kind = "") => {
+    status.textContent = text;
+    status.className = "form-status" + (kind ? " " + kind : "");
+  };
+  try {
+    say("Reading your picture...");
+    $("#scanBtn").disabled = true;
+    const blob = await prepareImage(file, { maxBytes: 2.6 * 1024 * 1024, maxSide: 2400, forceJpeg: true });
+    const { routine, found, read } = await api("/routine/scan", { method: "POST", body: blob });
+    DAYS.forEach((day) => {
+      const d = routine[day];
+      const box = $(`#skip-${day}`);
+      box.checked = !d;
+      if (d) {
+        $(`#going-${day}`).value = d.first;
+        $(`#coming-${day}`).value = d.last;
+      }
+      box.dispatchEvent(new Event("change"));
+    });
+    const seen = DAYS.filter((d) => read && read[d]).map((d) => `${d.slice(0, 3)} ${read[d].start}-${read[d].end}`).join(", ");
+    say(`Found ${found} day${found === 1 ? "" : "s"}. Please check each bus below, then press Save routine.${seen ? " The picture says: " + seen + "." : ""}`, "ok");
+  } catch (err) {
+    say(err.message, "err");
+  } finally {
+    $("#scanBtn").disabled = false;
+    $("#scanFile").value = "";
+  }
+}
+
 export const actions = {
+  "scan-pick": () => $("#scanFile").click(),
   "copy-first-day"() {
     const [skip, going, coming] = [$("#skip-Saturday").checked, $("#going-Saturday").value, $("#coming-Saturday").value];
     DAYS.slice(1).forEach((day) => {
@@ -69,6 +103,7 @@ async function submit(button) {
 export function initRoutine() {
   buildDayRows();
   $("#submitBtn").addEventListener("click", (e) => submit(e.currentTarget));
+  $("#scanFile").addEventListener("change", (e) => e.target.files[0] && scanPicture(e.target.files[0]));
 }
 
 /** Pre-fill the form from the signed-in profile (called when the session changes). */

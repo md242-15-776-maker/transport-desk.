@@ -20,11 +20,15 @@ async function start(mode, port) {
     console.error("Critical: SESSION_SECRET must be set to 32+ random characters in production (both servers need the SAME value).");
     process.exit(1);
   }
-  await connectDatabase();
+  const effective = mode || config.appMode;
+  // The student server's database user cannot touch staff data (S10/S11): it never creates accounts or indexes.
+  await connectDatabase({ autoIndex: effective !== "public" });
   // Both sites share one database: on a brand-new one they start at the same moment and both try to create the owner
   // account. The loser gets a "duplicate key" error, which only means the other one just did it, so it simply tries again.
-  await retryOnDuplicate(ensureSuperadmin);
-  await ensureCommitteePassword();
+  if (effective !== "public") {
+    await retryOnDuplicate(ensureSuperadmin);
+    await ensureCommitteePassword();
+  }
   const app = createApp(mode ? { mode } : undefined);
   const listenPort = port || config.port;
   // Slow-connection attacks (slowloris): a client must send its headers within 15 s and finish the request within 30 s.

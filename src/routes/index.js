@@ -8,14 +8,16 @@ const config = require("../config");
 const { apiLimiter } = require("../middleware/rateLimiters");
 const { noStore } = require("../middleware/security");
 const { publicGate } = require("../middleware/publicGate");
+const { maintenanceGate } = require("../lib/maintenance");
 const { botGuard } = require("../middleware/botGuard");
+const { auditWrites } = require("../middleware/audit");
 const { apiNotFound } = require("../middleware/errorHandler");
 
 function buildApiRouter(mode) {
   const api = express.Router();
-  api.use(apiLimiter(mode), noStore, botGuard);
+  api.use(apiLimiter(mode), noStore, botGuard, auditWrites);
   api.get("/mode", (req, res) => res.json({ mode, adminUrl: config.adminUrl }));
-  if (mode === "public") api.use(publicGate);
+  if (mode === "public") api.use(publicGate, maintenanceGate);
 
   api.use("/", require("./routine.routes"));
   api.use("/auth", require("./auth.routes"));
@@ -30,6 +32,7 @@ function buildApiRouter(mode) {
   api.use("/ask", require("./ai.routes"));
   api.use("/knowledge", require("./knowledge.routes"));
   api.use("/admin", require("./admin.routes"));
+  api.use("/csp-report", require("./csp.routes"));
 
   api.use(apiNotFound);
   return api;

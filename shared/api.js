@@ -1,7 +1,7 @@
 /**
  * API client. Both sites use it with their own session store.
  *
- *   const api = createApi({ getToken: () => session.get().token, onUnauthorized: () => ... });
+ *   const api = createApi({ app: "student", hadSession: () => session.isSignedIn(), onUnauthorized: () => ... });
  *   const rules = await api("/rules");
  *   await api("/notices", { method: "POST", body: { title, content } });
  *
@@ -17,16 +17,17 @@ export class ApiError extends Error {
   }
 }
 
-export function createApi({ base = "/api/v1", getToken = () => null, onUnauthorized = () => {} } = {}) {
+export function createApi({ base = "/api/v1", app = "student", hadSession = () => false, onUnauthorized = () => {} } = {}) {
   return async function api(path, { method = "GET", body } = {}) {
-    const token = getToken();
-    const headers = {};
-    if (body !== undefined) headers["Content-Type"] = "application/json";
-    if (token) headers.Authorization = "Bearer " + token;
+    // The session lives in an httpOnly cookie the browser sends by itself; JavaScript never sees it (S1).
+    const headers = { "X-TD-Request": "1", "X-TD-App": app };
+    const isFile = typeof Blob !== "undefined" && body instanceof Blob; // a picture is sent as the raw body
+    if (isFile) headers["Content-Type"] = body.type;
+    else if (body !== undefined) headers["Content-Type"] = "application/json";
 
     let res;
     try {
-      res = await fetch(base + path, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
+      res = await fetch(base + path, { method, headers, credentials: "same-origin", body: isFile ? body : body !== undefined ? JSON.stringify(body) : undefined });
     } catch {
       throw new ApiError("Network problem. Check your connection and try again.", 0, null);
     }
@@ -38,7 +39,7 @@ export function createApi({ base = "/api/v1", getToken = () => null, onUnauthori
       /* empty or non-JSON body */
     }
 
-    if (res.status === 401 && token && path !== "/auth/login") onUnauthorized();
+    if (res.status === 401 && hadSession() && path !== "/auth/login") onUnauthorized();
     if (!res.ok) throw new ApiError((data && data.error) || "Request failed.", res.status, data);
     return data;
   };

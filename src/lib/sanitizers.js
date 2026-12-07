@@ -43,6 +43,12 @@ function cleanRegions(regions) {
 }
 
 /* ----- route maps ----- */
+/** Only pictures served by this site: an upload (/api/v1/media/<id>) or a bundled one (/img/name.png). Anything else becomes "". */
+const localImage = (value) => {
+  const url = typeof value === "string" ? value.trim() : "";
+  return /^\/(?:api(?:\/v1)?\/media\/[0-9a-f]{24}|img\/[\w-]{1,60}\.(?:png|webp|jpe?g|gif))$/i.test(url) ? url : "";
+};
+
 function cleanRouteMaps(routes) {
   const seen = new Set();
   const out = [];
@@ -51,7 +57,7 @@ function cleanRouteMaps(routes) {
     out.push({
       routeKey: uniqueKey(slug(r.routeKey || r.routeName, `route${i + 1}`), seen),
       routeName: str(r.routeName, 60, `Route ${i + 1}`),
-      imageUrl: safeUrl(r.imageUrl, { allowRelative: true }),
+      imageUrl: localImage(r.imageUrl), // pictures are re-hosted on this site (upload from device); outside links would be blocked by the CSP anyway
       mapLink: safeUrl(r.mapLink),
       imageCaption: str(r.imageCaption, 200),
       stops: arrayOf(r.stops, 60).map((s) => ({
