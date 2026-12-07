@@ -31,7 +31,7 @@ jobs:
       - run: nohup npm start > server.log 2>&1 &
       - run: npx --yes wait-on http://127.0.0.1:3000/health
       - name: ZAP baseline (passive, no attacks against live systems)
-        uses: zaproxy/action-baseline@v0.12.0
+        uses: zaproxy/action-baseline@v0.15.0
         with:
           target: http://127.0.0.1:3000
           fail_action: false
