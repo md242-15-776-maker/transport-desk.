@@ -22,7 +22,7 @@ jobs:
       COMMITTEE_PASSWORD: zap-scan-committee-123
       PORT: "3000"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
